@@ -28,3 +28,9 @@ The health endpoint is `GET /actuator/health`. The default frontend origin is `h
 | `PUT /api/users/password` | `currentPassword`, `newPassword` | `204` |
 
 All profiles expose `id`, `name`, `email`, and `role`. Send `Authorization: Bearer <accessToken>` for protected requests. Registration always creates a `USER`. Admin provisioning is handled separately from customer registration. A password change affects subsequent logins. Existing tokens expire at the end of their 30-minute lifetime.
+
+## Demo catalog and cart API
+
+Set `SPRING_PROFILES_ACTIVE=demo` before starting the backend to enable sample books. This is only for local development. Live data will come from a `CatalogLookup` adapter.
+
+Use a customer bearer token for `GET /api/cart`, `POST /api/cart/add`, `PUT /api/cart/update`, `DELETE /api/cart/remove/{productId}`, and `DELETE /api/cart/clear`. Add and update accept `productId` and `quantity`. Each successful operation returns the current `items`, `itemCount`, and `total`. Stock is checked on add and update. The quoted subtotal uses the stored line price.
