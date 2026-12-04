@@ -9,7 +9,12 @@ import { HomePage } from "../pages/HomePage.jsx";
 import { CatalogPage } from "../pages/CatalogPage.jsx";
 import { BookPage } from "../pages/BookPage.jsx";
 
+import { CartPage } from "../pages/CartPage.jsx";
+import { DashboardPage } from "../pages/DashboardPage.jsx";
+import { useCart } from "../components/CartProvider.jsx";
+
 function StorefrontLayout() {
+  const { count } = useCart();
   // Keep keyboard access to the main content and navigation on every route.
   return (
     <>
@@ -20,6 +25,8 @@ function StorefrontLayout() {
           <nav aria-label="Storefront">
             <NavLink end to="/">Home</NavLink>
             <NavLink to="/books">Browse books</NavLink>
+            <NavLink to="/dashboard">Dashboard</NavLink>
+            <NavLink to="/cart">Cart ({count})</NavLink>
           </nav>
         </div>
       </header>
@@ -35,6 +42,8 @@ export function AppRoutes() {
       <Route element={<StorefrontLayout />}>
         <Route index element={<HomePage />} />
         <Route path="books" element={<CatalogPage />} />
+        <Route path="cart" element={<CartPage />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="books/:bookId" element={<BookPage />} />
         <Route path="*" element={<section className="status"><h1>Page not found</h1><Link to="/books">Browse books</Link></section>} />
       </Route>
