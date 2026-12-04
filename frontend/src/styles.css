@@ -1,0 +1,177 @@
+/*
+ * Styles the storefront using a shared set of layout and color variables.
+ * The catalog adapts from three cards per row to one on smaller screens.
+ * Book cover variants illustrate the sample titles without external assets.
+ * Focus and status styles keep shopping navigation usable with a keyboard.
+ */
+:root {
+  color: #1d3031;
+  background: #f5f5ee;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  --ink: #1d3031;
+  --muted: #53605b;
+  --paper: #fbfbf7;
+  --border: #d7dbce;
+  --deep: #153b36;
+  --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #bf611e; outline-offset: 4px; }
+h1, h2, p { margin-top: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.08; }
+h1 { font-size: clamp(2.6rem, 6vw, 5.2rem); margin-bottom: 1rem; }
+p { line-height: 1.55; }
+.container { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
+main { padding-bottom: 4rem; }
+
+/* Keep navigation compact and visible above the page content. */
+.site-header { border-bottom: 1px solid var(--border); }
+.header-inner {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.wordmark { font-family: var(--serif); font-size: 1.65rem; text-decoration: none; }
+nav { display: flex; gap: clamp(.8rem, 3vw, 2rem); }
+nav a[aria-current="page"] { text-decoration-thickness: 2px; }
+.skip { position: absolute; top: -10rem; left: 1rem; z-index: 1; background: white; padding: 1rem; }
+.skip:focus { top: 1rem; }
+
+/* The feature area introduces the catalog and shows one sample cover. */
+.hero {
+  margin-block: 2rem 3rem;
+  padding: clamp(1.5rem, 5.5vw, 4.5rem);
+  background: var(--deep);
+  color: #f8f6e8;
+  min-height: 24rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+  align-items: center;
+  gap: 1.5rem;
+  border-radius: .75rem;
+}
+.hero p { color: #dfebdd; margin-bottom: 1.6rem; }
+.hero-cover { display: grid; place-items: center; }
+.hero-cover .book-cover { width: min(12rem, 100%); transform: rotate(8deg); }
+.button {
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  background: #e5edb7;
+  color: #20352c;
+  padding: .65rem 1rem;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #f1f4d0; }
+.button.secondary { background: var(--paper); border-color: var(--border); }
+
+/* Repeat the same card and cover treatment across the storefront. */
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.section-heading h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.book-card { border: 1px solid var(--border); border-radius: .55rem; background: var(--paper); }
+.book-link { display: block; height: 100%; text-decoration: none; }
+.book-link:hover h2 { text-decoration: underline; }
+.cover-stage {
+  display: grid;
+  place-items: center;
+  padding: 1.65rem 1rem;
+  min-height: 13rem;
+  background: #e9edde;
+  border-radius: .5rem .5rem 0 0;
+}
+.book-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 7.75rem;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: .8rem .6rem .75rem .95rem;
+  gap: .3rem;
+  border-radius: .18rem .38rem .38rem .18rem;
+  background: linear-gradient(90deg, #0004 0%, transparent 12%), var(--cover, #173e4d);
+  color: #fffcf0;
+  box-shadow: .45rem .6rem 1.3rem #16271950;
+}
+.book-cover::before {
+  content: "";
+  position: absolute;
+  inset: -30% -20% 35% 14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 10px, #fff5 11px 12px, transparent 13px 20px);
+  transform: rotate(-18deg);
+}
+.book-cover strong { font: 600 clamp(.85rem, 2vw, 1.25rem) / 1.04 var(--serif); }
+.book-cover span { font-size: .65rem; }
+.cover-tide { --cover: #1a4d69; }
+.cover-field { --cover: #456748; }
+.cover-train { --cover: #763924; }
+.cover-room { --cover: #78503b; }
+.cover-rain { --cover: #524476; }
+.cover-orbit { --cover: #26365c; }
+.book-copy { padding: 1rem; }
+.book-copy h2 { margin: .25rem 0; font-size: 1.6rem; }
+.book-copy p { margin-bottom: .55rem; color: var(--muted); }
+.category { color: #3c5b4b; font-size: .875rem; font-weight: 650; }
+
+/* The search, detail, and error views share spacing and typography. */
+.catalog, .detail { padding-top: 2.7rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+.filters label { display: grid; gap: .35rem; font-weight: 650; }
+.filters input, .filters select {
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid #a2b09d;
+  border-radius: .3rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: .5rem .65rem;
+  font: inherit;
+}
+.result-count { margin-block: 1rem; color: var(--muted); }
+.status { padding-block: 2rem; }
+.back-link { display: inline-block; margin-bottom: 1rem; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 6vw, 4rem); }
+.detail-cover { min-height: 21rem; border-radius: .55rem; }
+.detail-cover .book-cover { width: min(12rem, 75%); }
+.detail-copy { align-self: center; }
+.detail-copy h1 { margin-block: .4rem .7rem; }
+.detail-copy .author { color: var(--muted); }
+.detail-copy strong { font-size: 1.25rem; }
+
+@media (max-width: 760px) {
+  .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .container { width: calc(100% - 1.5rem); }
+  .hero { grid-template-columns: 1fr; min-height: auto; gap: 1rem; }
+  .hero-cover .book-cover { width: min(8rem, 100%); }
+  .filters, .detail-grid, .book-grid { grid-template-columns: 1fr; }
+  .section-heading { flex-wrap: wrap; }
+  .detail-cover { min-height: 17rem; }
+}
