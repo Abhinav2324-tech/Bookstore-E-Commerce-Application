@@ -44,6 +44,10 @@ public class SecurityConfig {
                         // Expose public reads once the product and feedback modules are added.
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/*",
                                 "/api/categories", "/api/feedback/product/*", "/api/feedback/product/*/rating").permitAll()
+                        // Reserve review writes for customers and allow administrators to moderate by deletion.
+                        .requestMatchers(HttpMethod.POST, "/api/feedback").hasRole("USER")
+                        .requestMatchers(HttpMethod.PUT, "/api/feedback/*").hasRole("USER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/feedback/*").hasAnyRole("USER", "ADMIN")
                         // Protect catalog changes and administrative operations before their routes exist.
                         .requestMatchers("/api/admin/**", "/api/orders/all", "/api/orders/*/status",
                                 "/api/products/**", "/api/categories/**").hasRole("ADMIN")
