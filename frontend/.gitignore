@@ -1,0 +1,7 @@
+# Generated frontend dependencies stay outside Git.
+# Vite creates the production bundle when the build command runs.
+# Local environment overrides belong to the current developer.
+# The lockfile remains tracked so teammates install the same versions.
+node_modules/
+dist/
+.env*
