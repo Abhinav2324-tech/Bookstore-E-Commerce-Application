@@ -175,3 +175,30 @@ nav a[aria-current="page"] { text-decoration-thickness: 2px; }
   .section-heading { flex-wrap: wrap; }
   .detail-cover { min-height: 17rem; }
 }
+
+/*
+ * Keeps cart controls readable at narrow widths and groups related actions.
+ * A single border separates each line without shrinking book titles.
+ * The detail-page message appears directly beside the action it describes.
+ * Button wrapping preserves touch targets on a small screen.
+ */
+.book-action { margin-top: 1rem; }
+.book-action p { margin-top: .6rem; }
+.cart-lines { list-style: none; margin: 1.4rem 0; padding: 0; }
+.cart-line, .cart-subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.cart-line p { margin: .3rem 0 0; color: var(--muted); }
+.cart-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.cart-controls button:disabled { opacity: .55; cursor: default; }
+.cart-summary { background: var(--paper); border: 1px solid var(--border); padding: 1.3rem; border-radius: .4rem; }
+@media (max-width: 600px) {
+  .header-inner { padding-block: .75rem; align-items: flex-start; flex-wrap: wrap; }
+  .header-inner nav { flex-wrap: wrap; }
+}
