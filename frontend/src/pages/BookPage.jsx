@@ -7,7 +7,7 @@
 import { useCallback, useState } from "react";
 import { useCart } from "../components/CartProvider.jsx";
 import { Link, useParams } from "react-router-dom";
-import { getBook } from "../api/catalog.js";
+import { catalogBook } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
 import { BookCover, formatPrice } from "../components/BookCard.jsx";
 
@@ -16,7 +16,7 @@ export function BookPage() {
   const cart = useCart();
   const [notice, setNotice] = useState(null);
   // Reload the detail data when navigation changes the book ID.
-  const request = useCallback(() => getBook(bookId), [bookId]);
+  const request = useCallback(() => catalogBook(bookId), [bookId]);
   const { data: book, loading, error } = useCatalog(request);
   return (
     <section className="detail">
@@ -31,18 +31,19 @@ export function BookPage() {
             <span className="category">{book.category}</span>
             <h1>{book.title}</h1>
             <p className="author">By {book.author}</p>
-            <p>{book.description}</p>
+            {book.description && <p>{book.description}</p>}
             <strong>{formatPrice(book.price)}</strong>
             <div className="book-action">
-              <button className="button" type="button" onClick={() => {
+              <button className="button" type="button" disabled={cart.loading || cart.busy || book.availableStock === 0} onClick={async () => {
                 // Keep the visitor on the book page and report the result of the add.
                 try {
-                  cart.add(book);
+                  if (!cart.ready) throw new Error("Sign in with a customer account to add a book.");
+                  await cart.add(book);
                   setNotice({ bookId, message: "Added to your cart." });
                 } catch (failure) {
                   setNotice({ bookId, message: failure.message, error: true });
                 }
-              }}>Add to cart</button>
+              }}>{book.availableStock === 0 ? "Out of stock" : "Add to cart"}</button>
               {notice?.bookId === bookId && <p role={notice.error ? "alert" : "status"}>{notice.message}</p>}
             </div>
           </div>

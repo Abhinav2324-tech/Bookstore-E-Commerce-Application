@@ -1,13 +1,17 @@
 # Bookstore storefront
 
-Use Node.js 22.12 or newer. From this directory, run `npm ci` and `npm run dev`. Run `npm test` for catalog tests and `npm run build` to generate the production bundle.
+Use Node.js 22.12 or newer. From this directory, run `npm ci` and `npm run dev`. Use `npm test` for request and fixture tests and `npm run build` for the production bundle.
 
-The storefront includes a home page, book search and category filtering, and individual book pages. The preview uses original sample records. The catalog adapter in `src/api/catalog.js` defines the three operations the screens need: list categories, list or search books, and load one book by ID. Once the catalog API is ready, connect the adapter and confirm field naming, price currency, pagination, and availability with Bharat.
+The frontend calls the Spring Boot server at `http://localhost:8080`. Set `VITE_API_BASE_URL` to use another address. Set `BOOKSTORE_FRONTEND_ORIGIN` on the backend when Vite uses an origin other than `http://localhost:5173`.
 
-## Cart and customer dashboard
+## Storefront and customer account
 
-The React demo uses browser storage and the sample inventory. Visitors can add books, change quantities, remove lines, clear the cart, and see the item count on the dashboard and navbar. The Spring Boot cart API persists a signed-in customer's lines; connecting those cart operations is a later frontend task.
+Browse book pages backed by the current catalog. The live catalog needs data in the backend books and categories tables. Registration, login, profile editing, password changes, and sign-out use the shared authentication provider. The React cart sends the logged-in customer's bearer token to update saved SQL cart lines. Customers can open their order history from the navbar, view order details, and cancel a pending order.
 
-## Authentication and profile
+Set `VITE_BOOKSTORE_DEMO=true` before starting Vite to keep using the original sample catalog and browser cart offline. That demo cart is separate from the SQL-backed cart.
 
-Set `VITE_API_BASE_URL` to the Spring Boot server origin when it is not `http://localhost:8080`. Registration and login use `/api/users/register` and `/api/users/login`; profile read and edit and password change use the corresponding authenticated `/api/users/profile` and `/api/users/password` endpoints. The login response token is sent as a bearer token on protected requests. The backend's `BOOKSTORE_FRONTEND_ORIGIN` must allow the Vite origin, which defaults to `http://localhost:5173`.
+## Admin catalog and moderation
+
+Administrators can open `/admin/catalog` to browse the existing catalog and prepare book and category changes. Admin review moderation at `/admin/reviews` uses the available review APIs.
+
+The catalog write actions expect `POST /api/products` and `POST /api/categories`, then `PUT` and `DELETE` on the corresponding `/{id}` paths. Book payloads contain `title`, `author`, `isbn`, `price`, `stockQuantity`, `categoryId`, and `imageUrl`. Category writes send `{name}`. Until those backend endpoints are available, the screen reports rejected writes and keeps the existing data.

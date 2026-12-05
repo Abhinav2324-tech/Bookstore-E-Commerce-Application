@@ -1,8 +1,8 @@
 /*
- * Displays a customer's demo cart with line-level quantity controls.
- * Book titles link back to their corresponding catalog details.
- * The subtotal and total number of copies come from shared cart state.
- * Visible error messages explain rejected updates without losing the cart.
+ * Shows the current customer's cart and server-calculated subtotal.
+ * The demo flag still allows the same screen to use sample inventory.
+ * Loading and failed requests keep their own messages and retry control.
+ * Cart actions report rejected changes without removing existing lines.
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,22 +13,21 @@ export function CartPage() {
   const cart = useCart();
   const [message, setMessage] = useState("");
 
-  function update(item, quantity) {
-    // Keep the existing line when the requested quantity exceeds demo stock.
-    try {
-      cart.update(item, quantity);
-      setMessage("");
-    } catch (error) {
-      setMessage(error.message);
-    }
+  async function act(operation) {
+    // Preserve the last good cart when a server request is rejected.
+    setMessage("");
+    try { await operation(); } catch (error) { setMessage(error.message); }
   }
 
   return (
     <section className="catalog">
       <h1>Your cart</h1>
-      <p>Demo cart uses sample inventory.</p>
+      {cart.demo && <p>Demo cart uses sample inventory.</p>}
+      {!cart.ready && <p>Sign in with a customer account to use your saved cart.</p>}
+      {cart.loading && <p role="status">Loading your cart…</p>}
+      {cart.error && <p role="alert">{cart.error} <button type="button" onClick={cart.retry}>Retry</button></p>}
       {message && <p role="alert">{message}</p>}
-      {cart.items.length === 0 ? (
+      {cart.ready && !cart.loading && !cart.error && (cart.items.length === 0 ? (
         <div className="status"><p>Your cart is empty.</p><Link to="/books">Browse books</Link></div>
       ) : (
         <>
@@ -40,30 +39,26 @@ export function CartPage() {
                   <p>{formatPrice(item.price)} each</p>
                 </div>
                 <div className="cart-controls">
-                  <button type="button" className="button secondary" disabled={item.quantity <= 1}
+                  <button type="button" className="button secondary" disabled={cart.busy || item.quantity <= 1}
                     aria-label={`Decrease quantity of ${item.title}`}
-                    onClick={() => update(item, item.quantity - 1)}>−</button>
+                    onClick={() => act(() => cart.update(item, item.quantity - 1))}>−</button>
                   <span aria-label={`Quantity of ${item.title}`}>{item.quantity}</span>
-                  <button type="button" className="button secondary"
+                  <button type="button" className="button secondary" disabled={cart.busy}
                     aria-label={`Increase quantity of ${item.title}`}
-                    onClick={() => update(item, item.quantity + 1)}>+</button>
-                  <button type="button" className="button secondary" onClick={() => {
-                    cart.remove(item.id);
-                    setMessage("");
-                  }}>Remove</button>
+                    onClick={() => act(() => cart.update(item, item.quantity + 1))}>+</button>
+                  <button type="button" className="button secondary" disabled={cart.busy}
+                    onClick={() => act(() => cart.remove(item.id))}>Remove</button>
                 </div>
               </li>
             ))}
           </ul>
           <div className="cart-subtotal">
             <strong>Subtotal {formatPrice(cart.total)}</strong>
-            <button className="button secondary" type="button" onClick={() => {
-              cart.clear();
-              setMessage("");
-            }}>Clear cart</button>
+            <button className="button secondary" type="button" disabled={cart.busy}
+              onClick={() => act(cart.clear)}>Clear cart</button>
           </div>
         </>
-      )}
+      ))}
     </section>
   );
 }

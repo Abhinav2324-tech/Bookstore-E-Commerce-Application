@@ -1,27 +1,30 @@
 /*
- * Maps public URLs to pages and provides their common storefront layout.
- * The shell keeps navigation and the main-content target in one place.
- * Book URLs accept the catalog ID as a route parameter.
- * Unrecognized paths offer a route back to the catalog.
+ * Connects account, storefront, order, and administration URLs to their pages.
+ * The shared layout uses the same authenticated user as the account screens.
+ * Guest visitors can reach the catalog and see where to sign in.
+ * Protected views use the existing account guard and server role checks.
  */
 import { Link, Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
-import { HomePage } from "../pages/HomePage.jsx";
-import { CatalogPage } from "../pages/CatalogPage.jsx";
-import { BookPage } from "../pages/BookPage.jsx";
-
-import { CartPage } from "../pages/CartPage.jsx";
-import { DashboardPage } from "../pages/DashboardPage.jsx";
-import { useCart } from "../components/CartProvider.jsx";
+import { demoMode } from "../api/bookstoreApi.js";
 import { useAuth } from "../components/AuthProvider.jsx";
+import { useCart } from "../components/CartProvider.jsx";
 import { RequireAuth } from "../components/RequireAuth.jsx";
+import { AdminCatalogPage } from "../pages/AdminCatalogPage.jsx";
+import { AdminModerationPage } from "../pages/AdminModerationPage.jsx";
+import { BookPage } from "../pages/BookPage.jsx";
+import { CartPage } from "../pages/CartPage.jsx";
+import { CatalogPage } from "../pages/CatalogPage.jsx";
+import { DashboardPage } from "../pages/DashboardPage.jsx";
+import { HomePage } from "../pages/HomePage.jsx";
 import { LoginPage } from "../pages/LoginPage.jsx";
-import { RegisterPage } from "../pages/RegisterPage.jsx";
+import { OrderDetailPage, OrderHistoryPage } from "../pages/OrderPages.jsx";
 import { ProfilePage } from "../pages/ProfilePage.jsx";
+import { RegisterPage } from "../pages/RegisterPage.jsx";
 
 function StorefrontLayout() {
   const { count } = useCart();
-  const { isAuthenticated } = useAuth();
-  // Keep keyboard access to the main content and navigation on every route.
+  const { user, isAuthenticated, loading } = useAuth();
+  const role = user?.role;
   return (
     <>
       <a className="skip" href="#main-content">Skip to content</a>
@@ -31,9 +34,13 @@ function StorefrontLayout() {
           <nav aria-label="Storefront">
             <NavLink end to="/">Home</NavLink>
             <NavLink to="/books">Browse books</NavLink>
-            <NavLink to="/dashboard">Dashboard</NavLink>
-            <NavLink to="/cart">Cart ({count})</NavLink>
-            {isAuthenticated ? <NavLink to="/profile">Profile</NavLink> : <NavLink to="/login">Sign in</NavLink>}
+            {(demoMode || role === "USER") && <NavLink to="/dashboard">Dashboard</NavLink>}
+            {role === "USER" && !demoMode && <NavLink to="/orders">Orders</NavLink>}
+            {role !== "ADMIN" && <NavLink to="/cart">Cart ({count})</NavLink>}
+            {role === "ADMIN" && <NavLink to="/admin/catalog">Manage catalog</NavLink>}
+            {role === "ADMIN" && <NavLink to="/admin/reviews">Moderate reviews</NavLink>}
+            {isAuthenticated ? <NavLink to="/profile">Profile</NavLink>
+              : !loading && <NavLink to="/login">Sign in</NavLink>}
           </nav>
         </div>
       </header>
@@ -43,19 +50,23 @@ function StorefrontLayout() {
 }
 
 export function AppRoutes() {
-  // Keep these public routes independent of the account screens Bharat will add.
+  // Guest cart access remains available in the explicit offline demo.
   return (
     <Routes>
       <Route element={<StorefrontLayout />}>
+        <Route index element={<HomePage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
-        <Route index element={<HomePage />} />
-        <Route path="books" element={<CatalogPage />} />
-        <Route path="cart" element={<CartPage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="books/:bookId" element={<BookPage />} />
         <Route path="account" element={<Navigate to="/profile" replace />} />
+        <Route path="books" element={<CatalogPage />} />
+        <Route path="books/:bookId" element={<BookPage />} />
+        <Route path="cart" element={demoMode ? <CartPage /> : <RequireAuth><CartPage /></RequireAuth>} />
+        <Route path="dashboard" element={demoMode ? <DashboardPage /> : <RequireAuth><DashboardPage /></RequireAuth>} />
+        <Route path="orders" element={<RequireAuth><OrderHistoryPage /></RequireAuth>} />
+        <Route path="orders/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+        <Route path="admin/catalog" element={<RequireAuth><AdminCatalogPage /></RequireAuth>} />
+        <Route path="admin/reviews" element={<RequireAuth><AdminModerationPage /></RequireAuth>} />
         <Route path="*" element={<section className="status"><h1>Page not found</h1><Link to="/books">Browse books</Link></section>} />
       </Route>
     </Routes>

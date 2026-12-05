@@ -1,30 +1,40 @@
 /*
- * Lets visitors search the catalog and narrow their results by category.
- * Search and category values are stored in the browser URL.
- * The page refreshes the result count when either filter changes.
- * Loading, empty, and error states remain separate for visitors.
+ * Lists books from the configured live or sample catalog.
+ * Search, category, and pagination are reflected in the URL.
+ * Changing a filter returns the visitor to the first results page.
+ * Results use server totals when the live catalog is active.
  */
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { listBooks, listCategories } from "../api/catalog.js";
+import { catalogCategories, catalogPage } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
 import { BookCard } from "../components/BookCard.jsx";
+import { PageControls } from "../components/PageControls.jsx";
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const category = params.get("category") ?? "";
-  // Keep each request stable until the visitor changes a filter.
-  const request = useCallback(() => listBooks({ query, category }), [query, category]);
-  const books = useCatalog(request);
-  const categories = useCatalog(listCategories);
+  const requestedPage = Number(params.get("page") ?? 0);
+  const page = Number.isInteger(requestedPage) && requestedPage >= 0 && requestedPage <= 2147483647 ? requestedPage : 0;
+  const load = useCallback(() => catalogPage({ query, category, page, size: 12 }), [query, category, page]);
+  const books = useCatalog(load);
+  const categories = useCatalog(catalogCategories);
 
   function setFilter(key, value) {
-    // Replace this URL while typing so each keystroke does not create a back-button entry.
+    // Filters and the page must change together so stale offsets do not hide matches.
     const next = new URLSearchParams(params);
+    next.delete("page");
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });
+  }
+
+  function setPage(value) {
+    const next = new URLSearchParams(params);
+    if (value > 0) next.set("page", value);
+    else next.delete("page");
+    setParams(next);
   }
 
   return (
@@ -40,24 +50,28 @@ export function CatalogPage() {
           Category
           <select value={category} onChange={(event) => setFilter("category", event.target.value)}>
             <option value="">All categories</option>
-            {categories.data?.map((name) => <option key={name} value={name}>{name}</option>)}
+            {categories.data?.map(({ name }) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
       </div>
       {categories.error && <p role="alert">Categories are unavailable.</p>}
       {books.loading && <p role="status">Loading books…</p>}
-      {books.error && <p role="alert">Books are unavailable. Refresh the page to try again.</p>}
+      {books.error && <p role="alert">Books are unavailable. Check that the backend is running and refresh.</p>}
       {books.data && (
         <>
-          <p className="result-count" role="status">{books.data.length} {books.data.length === 1 ? "book" : "books"}</p>
-          {books.data.length ? (
-            <ul className="book-grid">{books.data.map((book) => <BookCard key={book.id} book={book} />)}</ul>
+          <p className="result-count" role="status">{books.data.total} {books.data.total === 1 ? "book" : "books"}</p>
+          {books.data.items.length > 0 ? (
+            <ul className="book-grid">{books.data.items.map((book) => <BookCard key={book.id} book={book} />)}</ul>
           ) : (
             <div className="status">
-              <p>No books match these filters.</p>
-              <button className="button secondary" type="button" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
+              <p>{query || category ? "No books match these filters on this page." : "No books are available on this page."}</p>
+              {(query || category || page > 0) && (
+                <button className="button secondary" type="button" onClick={() => setParams({})}>Reset results</button>
+              )}
             </div>
           )}
+          <PageControls page={page} hasNext={page + 1 < books.data.pages}
+            onChange={setPage} label="Catalog pages" />
         </>
       )}
     </section>
