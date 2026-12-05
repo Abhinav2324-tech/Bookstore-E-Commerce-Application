@@ -37,10 +37,12 @@ public final class UserPayloads {
             @NotBlank @Size(max = 72) String currentPassword,
             @NotBlank @Size(min = 8, max = 72) String newPassword) {}
 
-    public record UserResponse(Long id, String name, String email, Role role) {
+    public record UserResponse(Long id, String name, String email, Role role,
+                               String phoneNumber, String deliveryPreference) {
         public static UserResponse from(BookstoreUser user) {
             // Copy only fields that are safe for the HTTP response.
-            return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole());
+            return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole(),
+                    user.getPhoneNumber(), user.getDeliveryPreference());
         }
     }
 

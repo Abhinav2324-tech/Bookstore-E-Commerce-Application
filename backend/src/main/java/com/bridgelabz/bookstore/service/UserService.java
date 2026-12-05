@@ -79,6 +79,15 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponse updateCustomerDetails(long userId, String name, String phoneNumber,
+                                             String deliveryPreference) {
+        BookstoreUser user = findAccount(userId);
+        // Profile details are owned by the verified caller and never accept a target account ID.
+        user.updateContactDetails(name.strip(), normalizeOptional(phoneNumber), normalizeOptional(deliveryPreference));
+        return UserResponse.from(user);
+    }
+
+    @Transactional
     public void changePassword(long userId, ChangePasswordRequest request) {
         BookstoreUser user = findAccount(userId);
         // Verify the existing credential before replacing the stored password hash.
@@ -97,6 +106,11 @@ public class UserService {
     private static String normalizeEmail(String email) {
         // Use the same canonical key at registration and login.
         return email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    private static String normalizeOptional(String value) {
+        // Store omitted or whitespace-only optional values as SQL null.
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     private static String requireBcryptLength(String password) {

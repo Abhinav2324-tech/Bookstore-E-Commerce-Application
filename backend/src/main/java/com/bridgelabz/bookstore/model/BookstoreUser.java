@@ -28,6 +28,12 @@ public class BookstoreUser {
     @Column(name = "password", nullable = false, length = 60)
     private String passwordHash;
 
+    @Column(name = "phone_number", length = 20)
+    private String phoneNumber;
+
+    @Column(name = "delivery_preference", length = 120)
+    private String deliveryPreference;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
     private Role role;
@@ -48,11 +54,20 @@ public class BookstoreUser {
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public String getDeliveryPreference() { return deliveryPreference; }
     public Role getRole() { return role; }
 
     public void rename(String name) {
         // Profile editing changes the display name and preserves the login identity.
         this.name = name;
+    }
+
+    public void updateContactDetails(String name, String phoneNumber, String deliveryPreference) {
+        // Keep optional contact fields on the same authenticated customer profile.
+        this.name = name;
+        this.phoneNumber = phoneNumber;
+        this.deliveryPreference = deliveryPreference;
     }
 
     public void changePasswordHash(String passwordHash) {
