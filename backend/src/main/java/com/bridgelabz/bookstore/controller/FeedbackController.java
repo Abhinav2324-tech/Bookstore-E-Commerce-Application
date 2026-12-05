@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -41,9 +42,11 @@ public class FeedbackController {
 
     @DeleteMapping("/api/feedback/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remove(@AuthenticationPrincipal Jwt jwt, @PathVariable long id) {
-        // The account role comes from the signed token, independently of request fields.
-        feedback.remove(id, Long.parseLong(jwt.getSubject()), "ADMIN".equals(jwt.getClaimAsString("role")));
+    public void remove(@AuthenticationPrincipal Jwt jwt, Authentication authentication, @PathVariable long id) {
+        // Spring resolves current roles from the database for each verified access token.
+        boolean admin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        feedback.remove(id, Long.parseLong(jwt.getSubject()), admin);
     }
 
     @GetMapping("/api/feedback/product/{id}")
