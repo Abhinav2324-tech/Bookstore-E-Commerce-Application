@@ -5,14 +5,14 @@
  * The main browsing link remains available even if the featured list fails.
  */
 import { Link } from "react-router-dom";
-import { listBooks } from "../api/catalog.js";
+import { catalogPage } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
 import { BookCard, BookCover } from "../components/BookCard.jsx";
 
 export function HomePage() {
-  const books = useCatalog(listBooks);
+  const books = useCatalog(catalogPage);
   // Feature the first title and show up to three books below the hero.
-  const featured = books.data?.slice(0, 3) ?? [];
+  const featured = books.data?.items.slice(0, 3) ?? [];
   return (
     <>
       <section className="hero">

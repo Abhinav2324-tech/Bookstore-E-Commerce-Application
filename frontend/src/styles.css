@@ -202,3 +202,32 @@ nav a[aria-current="page"] { text-decoration-thickness: 2px; }
   .header-inner { padding-block: .75rem; align-items: flex-start; flex-wrap: wrap; }
   .header-inner nav { flex-wrap: wrap; }
 }
+
+/*
+ * Provides shared layout for order, moderation, and catalog admin controls.
+ * The forms adapt to a narrow viewport without horizontal scrolling.
+ * Record lists keep labels and actions together at small screen widths.
+ * The focus and button styles stay consistent with the storefront.
+ */
+.book-cover-image { width: min(8.25rem, 100%); aspect-ratio: 3 / 4; object-fit: cover; border-radius: .25rem; }
+.hero-cover .book-cover-image, .detail-cover .book-cover-image { width: min(12rem, 75%); }
+.button:disabled { cursor: default; opacity: .55; }
+.page-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.pagination { margin-block: 1.25rem; }
+.record-list { list-style: none; padding: 0; margin: 1rem 0; }
+.record-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem;
+  padding-block: .9rem; border-bottom: 1px solid var(--border); }
+.record-row p { margin: .3rem 0 0; }
+.admin-section { margin-top: 1.2rem; }
+.catalog-form { margin-block: 1rem; max-width: 56rem; }
+.catalog-form label { display: grid; gap: .3rem; font-weight: 600; }
+.catalog-form input, .catalog-form select {
+  min-height: 2.6rem; width: 100%; padding: .4rem .6rem; color: var(--ink);
+  background: var(--paper); border: 1px solid #a2b09d; border-radius: .3rem; font: inherit;
+}
+.catalog-form .page-actions { margin-top: 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 620px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .header-inner nav { flex-wrap: wrap; gap: .7rem; }
+}
