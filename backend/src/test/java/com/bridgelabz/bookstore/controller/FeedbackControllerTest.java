@@ -64,6 +64,10 @@ class FeedbackControllerTest {
         String admin = "Bearer " + json.readTree(login).get("accessToken").asText();
         http.perform(get("/api/admin/feedback").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        // A previously issued admin token must respect a later role change.
+        sql.sql("UPDATE users SET role = 'USER' WHERE email = ?").param("review-admin@example.com").update();
+        http.perform(delete(reviewPath).header("Authorization", admin)).andExpect(status().isNotFound());
+        sql.sql("UPDATE users SET role = 'ADMIN' WHERE email = ?").param("review-admin@example.com").update();
         http.perform(delete(reviewPath).header("Authorization", admin)).andExpect(status().isNoContent());
         http.perform(get("/api/feedback/product/ink-and-tide/rating"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.count").value(0));
