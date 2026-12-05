@@ -45,4 +45,8 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Book b WHERE b.id = :id")
     Optional<Book> findByIdForUpdate(@Param("id") long id);
+
+    boolean existsByIsbnIgnoreCase(String isbn);
+    boolean existsByIsbnIgnoreCaseAndIdNot(String isbn, long id);
+    boolean existsByCategory_Id(long categoryId);
 }

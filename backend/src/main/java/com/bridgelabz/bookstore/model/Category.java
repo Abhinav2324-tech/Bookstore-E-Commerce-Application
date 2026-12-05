@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
  * Represents one named classification used to group catalog books.
  * Categories are stored independently so many books can share a category.
  * The unique name constraint also prevents duplicate category labels.
- * Category changes are reserved for the later administrator catalog feature.
+ * Administrators can rename or remove categories through catalog endpoints.
  */
 @Entity
 @Table(name = "categories")
@@ -26,6 +26,11 @@ public class Category {
     protected Category() {}
 
     public Category(String name) {
+        this.name = name;
+    }
+
+    public void rename(String name) {
+        // Keep the generated category ID stable when its visible label changes.
         this.name = name;
     }
 

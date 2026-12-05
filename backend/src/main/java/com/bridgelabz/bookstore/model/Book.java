@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * Stores the public book details and current sellable stock quantity.
  * Each book has a unique ISBN and belongs to one persisted category.
  * Generated IDs are shared with cart, wishlist, and review product references.
- * Inventory writes will be added with the administrator catalog operations.
+ * Administrators manage these fields through validated catalog endpoints.
  */
 @Entity
 @Table(name = "books")
@@ -48,6 +48,17 @@ public class Book {
 
     protected Book() {}
 
+    public Book(String title, String author, String isbn, BigDecimal price, int stockQuantity,
+                Category category, String imageUrl) {
+        this.title = title;
+        this.author = author;
+        this.isbn = isbn;
+        this.price = price;
+        this.stockQuantity = stockQuantity;
+        this.category = category;
+        this.imageUrl = imageUrl;
+    }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getAuthor() { return author; }
@@ -56,6 +67,18 @@ public class Book {
     public int getStockQuantity() { return stockQuantity; }
     public Category getCategory() { return category; }
     public String getImageUrl() { return imageUrl; }
+
+    public void updateDetails(String title, String author, String isbn, BigDecimal price,
+                              int stockQuantity, Category category, String imageUrl) {
+        // Replace the editable catalog fields while preserving the generated book ID.
+        this.title = title;
+        this.author = author;
+        this.isbn = isbn;
+        this.price = price;
+        this.stockQuantity = stockQuantity;
+        this.category = category;
+        this.imageUrl = imageUrl;
+    }
 
     public void decreaseStock(int quantity) {
         // Checkout calls this only after locking and checking the current inventory row.
