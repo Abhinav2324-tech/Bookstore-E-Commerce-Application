@@ -1,6 +1,7 @@
 package com.bridgelabz.bookstore.config;
 
 import com.bridgelabz.bookstore.security.JwtService;
+import com.bridgelabz.bookstore.repository.UserRepository;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.util.Base64;
 import java.util.List;
@@ -18,7 +19,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.*;
 
@@ -30,6 +32,12 @@ import org.springframework.web.cors.*;
  */
 @Configuration
 public class SecurityConfig {
+
+    private final UserRepository users;
+
+    public SecurityConfig(UserRepository users) {
+        this.users = users;
+    }
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
@@ -103,12 +111,12 @@ public class SecurityConfig {
     }
 
     private JwtAuthenticationConverter jwtAuthenticationConverter() {
-        // Map signed values such as ADMIN to Spring Security's ROLE_ADMIN authority.
-        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
-        roles.setAuthoritiesClaimName("role");
-        roles.setAuthorityPrefix("ROLE_");
+        // Resolve current privileges from the account row so role changes take effect immediately.
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(roles);
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> users.findById(Long.parseLong(jwt.getSubject()))
+                .<java.util.Collection<GrantedAuthority>>map(user -> List.of(
+                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
+                .orElseGet(List::of));
         return converter;
     }
 }

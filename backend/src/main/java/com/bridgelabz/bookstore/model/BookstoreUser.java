@@ -74,4 +74,9 @@ public class BookstoreUser {
         // The service verifies the previous password before replacing its hash.
         this.passwordHash = passwordHash;
     }
+
+    public void changeRole(Role role) {
+        // Role assignment is restricted to the authenticated administrator API.
+        this.role = role;
+    }
 }
