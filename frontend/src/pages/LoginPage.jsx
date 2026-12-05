@@ -15,14 +15,16 @@ export function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (isAuthenticated) return <Navigate to="/profile" replace />;
+  // Both successful login paths return to the same protected destination.
+  const destination = location.state?.from || "/profile";
+  if (isAuthenticated) return <Navigate to={destination} replace />;
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true); setError("");
     try {
       await signIn(form);
-      navigate(location.state?.from?.pathname || "/profile", { replace: true });
+      navigate(destination, { replace: true });
     } catch (failure) {
       setError(failure.message);
     } finally { setBusy(false); }
