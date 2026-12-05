@@ -102,6 +102,25 @@ export const customerOrders = {
   cancel: (token, id) => bookstoreRequest(`/api/orders/${segment(id)}/cancel`, { token, method: "POST" }),
 };
 
+export const customerWishlist = {
+  list: (token) => bookstoreRequest("/api/wishlist", { token }),
+  add: (token, productId) => bookstoreRequest(`/api/wishlist/add/${segment(productId)}`, { token, method: "POST" }),
+  remove: (token, productId) => bookstoreRequest(`/api/wishlist/remove/${segment(productId)}`, { token, method: "DELETE" }),
+};
+
+export const customerFeedback = {
+  list: (productId, page = 0, size = 20) => bookstoreRequest(
+    `/api/feedback/product/${segment(productId)}?page=${page}&size=${size}`),
+  rating: (productId) => bookstoreRequest(`/api/feedback/product/${segment(productId)}/rating`),
+  create: (token, { productId, rating, comment }) => bookstoreRequest("/api/feedback", {
+    token, method: "POST", body: { productId: String(productId), rating, comment },
+  }),
+  update: (token, id, { rating, comment }) => bookstoreRequest(`/api/feedback/${segment(id)}`, {
+    token, method: "PUT", body: { rating, comment },
+  }),
+  remove: (token, id) => bookstoreRequest(`/api/feedback/${segment(id)}`, { token, method: "DELETE" }),
+};
+
 export const moderation = {
   list: (token, page = 0) => bookstoreRequest(`/api/admin/feedback?page=${page}&size=20`, { token }),
   remove: (token, id) => bookstoreRequest(`/api/feedback/${segment(id)}`, { token, method: "DELETE" }),

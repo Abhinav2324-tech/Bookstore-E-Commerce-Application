@@ -10,6 +10,8 @@ import { Link, useParams } from "react-router-dom";
 import { catalogBook } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
 import { BookCover, formatPrice } from "../components/BookCard.jsx";
+import { WishlistButton } from "../components/WishlistButton.jsx";
+import { BookReviews } from "../components/BookReviews.jsx";
 
 export function BookPage() {
   const { bookId } = useParams();
@@ -24,7 +26,7 @@ export function BookPage() {
       {loading && <p role="status">Loading book…</p>}
       {error && <p role="alert">This book is unavailable. Refresh the page to try again.</p>}
       {book === null && <h1>Book not found</h1>}
-      {book && (
+      {book && <>
         <div className="detail-grid">
           <div className="cover-stage detail-cover"><BookCover book={book} /></div>
           <div className="detail-copy">
@@ -46,9 +48,11 @@ export function BookPage() {
               }}>{book.availableStock === 0 ? "Out of stock" : "Add to cart"}</button>
               {notice?.bookId === bookId && <p role={notice.error ? "alert" : "status"}>{notice.message}</p>}
             </div>
+            <WishlistButton bookId={book.id} />
           </div>
         </div>
-      )}
+        <BookReviews key={book.id} productId={book.id} />
+      </>}
     </section>
   );
 }

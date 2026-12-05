@@ -22,6 +22,7 @@ import { ProfilePage } from "../pages/ProfilePage.jsx";
 import { RegisterPage } from "../pages/RegisterPage.jsx";
 import { CheckoutPage } from "../pages/CheckoutPage.jsx";
 import { OrderConfirmationPage } from "../pages/OrderConfirmationPage.jsx";
+import { WishlistPage } from "../pages/WishlistPage.jsx";
 
 function StorefrontLayout() {
   const { count } = useCart();
@@ -38,6 +39,7 @@ function StorefrontLayout() {
             <NavLink to="/books">Browse books</NavLink>
             {(demoMode || role === "USER") && <NavLink to="/dashboard">Dashboard</NavLink>}
             {role === "USER" && !demoMode && <NavLink to="/orders">Orders</NavLink>}
+            {role === "USER" && <NavLink to="/wishlist">Wishlist</NavLink>}
             {role !== "ADMIN" && <NavLink to="/cart">Cart ({count})</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/catalog">Manage catalog</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/reviews">Moderate reviews</NavLink>}
@@ -69,6 +71,7 @@ export function AppRoutes() {
         <Route path="checkout" element={demoMode ? <Navigate to="/cart" replace /> :
           <RequireAuth><RequireCustomer><CheckoutPage /></RequireCustomer></RequireAuth>} />
         <Route path="order-confirmation" element={<RequireAuth><RequireCustomer><OrderConfirmationPage /></RequireCustomer></RequireAuth>} />
+        <Route path="wishlist" element={<RequireAuth><RequireCustomer><WishlistPage /></RequireCustomer></RequireAuth>} />
         <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route path="books" element={<CatalogPage />} />
         <Route path="books/:bookId" element={<BookPage />} />

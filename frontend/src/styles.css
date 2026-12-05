@@ -271,6 +271,26 @@ nav a[aria-current="page"] { text-decoration-thickness: 2px; }
 }
 .catalog-form .page-actions { margin-top: 1rem; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.wishlist-control { margin-top: .8rem; }
+.wishlist-control p { margin-block: .5rem 0; }
+.wishlist-list, .review-list { list-style: none; margin: 1rem 0; padding: 0; }
+.wishlist-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1rem; margin-bottom: .7rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--paper); }
+.wishlist-row p { margin: .35rem 0 0; color: var(--muted); }
+.wishlist-row > div:first-child > a { font-weight: 700; }
+.book-reviews { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.book-reviews > h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.rating-summary { display: flex; align-items: baseline; gap: .4rem; color: var(--muted); }
+.rating-summary strong { color: #8b5415; font-size: 1.3rem; }
+.review-form { display: grid; gap: .85rem; padding: 1rem; margin-block: 1.5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--paper); }
+.review-form h3 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+.review-form label { display: grid; gap: .35rem; font-weight: 650; }
+.review-form select, .review-form textarea { width: 100%; max-width: 36rem; min-height: 2.7rem; border: 1px solid #a2b09d; border-radius: .3rem; background: #fff; padding: .55rem; font: inherit; }
+.review-form textarea { min-height: 7rem; resize: vertical; }
+.review-card { padding: 1rem 0; border-bottom: 1px solid var(--border); }
+.review-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.review-heading span { color: #9a641f; letter-spacing: .08em; }
+.review-card p { margin-block: .7rem .35rem; white-space: pre-wrap; }
+.review-card time { color: var(--muted); font-size: .9rem; }
 @media (max-width: 620px) {
   .form-grid { grid-template-columns: 1fr; }
   .header-inner nav { flex-wrap: wrap; gap: .7rem; }
