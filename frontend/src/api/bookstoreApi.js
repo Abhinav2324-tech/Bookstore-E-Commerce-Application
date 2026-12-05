@@ -126,6 +126,23 @@ export const moderation = {
   remove: (token, id) => bookstoreRequest(`/api/feedback/${segment(id)}`, { token, method: "DELETE" }),
 };
 
+export const adminOperations = {
+  dashboard: (token) => bookstoreRequest("/api/admin/dashboard", { token }),
+  users: (token, { query = "", role = "", page = 0, size = 20 } = {}) => {
+    const params = new URLSearchParams({ page, size });
+    if (query.trim()) params.set("q", query.trim());
+    if (role) params.set("role", role);
+    return bookstoreRequest(`/api/admin/users?${params}`, { token });
+  },
+  changeUserRole: (token, id, role) => bookstoreRequest(`/api/admin/users/${segment(id)}/role`, {
+    token, method: "PUT", body: { role },
+  }),
+  orders: (token, page = 0, size = 20) => bookstoreRequest(`/api/orders/all?page=${page}&size=${size}`, { token }),
+  updateOrderStatus: (token, id, status) => bookstoreRequest(`/api/orders/${segment(id)}/status`, {
+    token, method: "PUT", body: { status },
+  }),
+};
+
 export function catalogWrite(token, type, method, id, body) {
   // The catalog owner's administrator endpoints will implement these HTTP operations.
   const root = type === "books" ? "/api/products" : "/api/categories";

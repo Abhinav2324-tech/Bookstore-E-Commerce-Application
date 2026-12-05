@@ -23,6 +23,9 @@ import { RegisterPage } from "../pages/RegisterPage.jsx";
 import { CheckoutPage } from "../pages/CheckoutPage.jsx";
 import { OrderConfirmationPage } from "../pages/OrderConfirmationPage.jsx";
 import { WishlistPage } from "../pages/WishlistPage.jsx";
+import { AdminDashboardPage } from "../pages/AdminDashboardPage.jsx";
+import { AdminUsersPage } from "../pages/AdminUsersPage.jsx";
+import { AdminOrdersPage } from "../pages/AdminOrdersPage.jsx";
 
 function StorefrontLayout() {
   const { count } = useCart();
@@ -42,7 +45,10 @@ function StorefrontLayout() {
             {role === "USER" && <NavLink to="/wishlist">Wishlist</NavLink>}
             {role !== "ADMIN" && <NavLink to="/cart">Cart ({count})</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/catalog">Manage catalog</NavLink>}
+            {role === "ADMIN" && <NavLink to="/admin/users">Manage users</NavLink>}
+            {role === "ADMIN" && <NavLink to="/admin/orders">Manage orders</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/reviews">Moderate reviews</NavLink>}
+            {role === "ADMIN" && <NavLink to="/admin/dashboard">Admin dashboard</NavLink>}
             {isAuthenticated ? <NavLink to="/profile">Profile</NavLink>
               : !loading && <NavLink to="/login">Sign in</NavLink>}
           </nav>
@@ -59,6 +65,12 @@ function RequireCustomer({ children }) {
   return user?.role === "USER" ? children : <Navigate to="/profile" replace />;
 }
 
+function RequireAdmin({ children }) {
+  const { user } = useAuth();
+  // Keep administrator pages out of customer navigation and direct access.
+  return user?.role === "ADMIN" ? children : <Navigate to="/" replace />;
+}
+
 export function AppRoutes() {
   // Guest cart access remains available in the explicit offline demo.
   return (
@@ -72,6 +84,10 @@ export function AppRoutes() {
           <RequireAuth><RequireCustomer><CheckoutPage /></RequireCustomer></RequireAuth>} />
         <Route path="order-confirmation" element={<RequireAuth><RequireCustomer><OrderConfirmationPage /></RequireCustomer></RequireAuth>} />
         <Route path="wishlist" element={<RequireAuth><RequireCustomer><WishlistPage /></RequireCustomer></RequireAuth>} />
+        <Route path="admin" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="admin/dashboard" element={<RequireAuth><RequireAdmin><AdminDashboardPage /></RequireAdmin></RequireAuth>} />
+        <Route path="admin/users" element={<RequireAuth><RequireAdmin><AdminUsersPage /></RequireAdmin></RequireAuth>} />
+        <Route path="admin/orders" element={<RequireAuth><RequireAdmin><AdminOrdersPage /></RequireAdmin></RequireAuth>} />
         <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route path="books" element={<CatalogPage />} />
         <Route path="books/:bookId" element={<BookPage />} />
