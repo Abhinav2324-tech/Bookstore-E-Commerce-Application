@@ -17,6 +17,8 @@ import org.springframework.data.repository.query.Param;
 public interface CustomerAddressRepository extends JpaRepository<CustomerAddress, Long> {
     List<CustomerAddress> findAllByUser_IdOrderByIdAsc(long userId);
     Optional<CustomerAddress> findByIdAndUser_Id(long id, long userId);
+    Optional<CustomerAddress> findByIdAndUser_IdAndIsDefaultTrue(long id, long userId);
+    Optional<CustomerAddress> findFirstByUser_IdAndIsDefaultTrue(long userId);
     Optional<CustomerAddress> findFirstByUser_IdOrderByIdAsc(long userId);
     long countByUser_Id(long userId);
 

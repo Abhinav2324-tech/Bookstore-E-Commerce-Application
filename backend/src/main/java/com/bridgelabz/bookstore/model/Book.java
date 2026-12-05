@@ -56,4 +56,14 @@ public class Book {
     public int getStockQuantity() { return stockQuantity; }
     public Category getCategory() { return category; }
     public String getImageUrl() { return imageUrl; }
+
+    public void decreaseStock(int quantity) {
+        // Checkout calls this only after locking and checking the current inventory row.
+        this.stockQuantity -= quantity;
+    }
+
+    public void increaseStock(int quantity) {
+        // Return cancelled order units to the same inventory record that supplied them.
+        this.stockQuantity += quantity;
+    }
 }
