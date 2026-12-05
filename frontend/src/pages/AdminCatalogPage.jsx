@@ -6,18 +6,18 @@
  */
 import { useCallback, useState } from "react";
 import { catalogCategories, catalogPage, catalogWrite } from "../api/bookstoreApi.js";
-import { useBookstoreSession } from "../api/bookstoreSession.js";
+import { useAuth } from "../components/AuthProvider.jsx";
 import { useCatalog } from "../api/useCatalog.js";
 import { formatPrice } from "../components/BookCard.jsx";
 import { PageControls } from "../components/PageControls.jsx";
 
 export function AdminCatalogPage() {
-  const session = useBookstoreSession();
+  const { token, user } = useAuth();
   const [type, setType] = useState("books");
   return (
     <section className="catalog">
       <h1>Manage catalog</h1>
-      {session?.user.role !== "ADMIN" ? <p>Sign in with an administrator account to manage the catalog.</p> : (
+      {user?.role !== "ADMIN" ? <p>Sign in with an administrator account to manage the catalog.</p> : (
         <>
           <div className="page-actions" aria-label="Catalog sections">
             <button type="button" className="button secondary" aria-pressed={type === "books"}
@@ -25,7 +25,7 @@ export function AdminCatalogPage() {
             <button type="button" className="button secondary" aria-pressed={type === "categories"}
               onClick={() => setType("categories")}>Categories</button>
           </div>
-          <CatalogEditor key={`${session.user.id}:${type}`} type={type} token={session.accessToken} />
+          <CatalogEditor key={`${user.id}:${type}`} type={type} token={token} />
         </>
       )}
     </section>

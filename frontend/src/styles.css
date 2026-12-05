@@ -198,6 +198,20 @@ nav a[aria-current="page"] { text-decoration-thickness: 2px; }
 .cart-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
 .cart-controls button:disabled { opacity: .55; cursor: default; }
 .cart-summary { background: var(--paper); border: 1px solid var(--border); padding: 1.3rem; border-radius: .4rem; }
+.account-page { width: min(38rem, 100%); margin: 3rem auto; }
+.account-page h1 { font-size: clamp(2.4rem, 6vw, 4rem); }
+.account-form { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.account-form label { display: grid; gap: .4rem; font-weight: 650; }
+.account-form input { width: 100%; min-height: 2.8rem; border: 1px solid #a2b09d; border-radius: .3rem; background: var(--paper); color: var(--ink); padding: .55rem .7rem; font: inherit; }
+.account-form input[readonly] { color: var(--muted); background: #eeefe8; }
+.account-form .button { justify-self: start; }
+.account-form h2 { margin-bottom: 0; }
+.field-hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
+.form-error { padding: .75rem; border-left: 3px solid #a33a2e; color: #7f241b; background: #fae9e5; }
+.profile-card { padding: 1.3rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--paper); }
+.profile-page .section-heading { align-items: center; }
+.profile-page .section-heading h1 { margin: 0; }
+.button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 600px) {
   .header-inner { padding-block: .75rem; align-items: flex-start; flex-wrap: wrap; }
   .header-inner nav { flex-wrap: wrap; }

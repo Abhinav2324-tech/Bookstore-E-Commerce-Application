@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { catalogBook, catalogPage, catalogWrite, customerCart, customerOrders, moderation } from "../../src/api/bookstoreApi.js";
-import { parseSession } from "../../src/api/bookstoreSession.js";
+
 
 function json(payload, status = 200) {
   return Response.json(payload, { status });
@@ -50,11 +50,4 @@ test("sends protected cart, cancellation, review, and catalog actions", async (t
   ]);
   assert.ok(calls.every(([, options]) => options.headers.Authorization === "Bearer session"));
   assert.deepEqual(JSON.parse(calls[0][1].body), { productId: "8", quantity: 1 });
-});
-
-test("reads sessions supplied by the account integration", () => {
-  assert.equal(parseSession("invalid"), null);
-  assert.equal(parseSession(JSON.stringify({ accessToken: "", user: { id: 1, role: "USER" } })), null);
-  const session = { accessToken: "session", user: { id: 42, role: "ADMIN" } };
-  assert.deepEqual(parseSession(JSON.stringify(session)), session);
 });

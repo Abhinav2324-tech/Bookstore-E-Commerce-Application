@@ -1,13 +1,14 @@
 /*
- * Connects storefront paths to their React pages.
- * Public navigation remains available while visitors browse or sign in elsewhere.
- * Signed-in customers and administrators see links relevant to their role.
- * Protected pages and backend endpoints also check access on direct navigation.
+ * Connects account, storefront, order, and administration URLs to their pages.
+ * The shared layout uses the same authenticated user as the account screens.
+ * Guest visitors can reach the catalog and see where to sign in.
+ * Protected views use the existing account guard and server role checks.
  */
-import { Link, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { demoMode } from "../api/bookstoreApi.js";
-import { useBookstoreSession } from "../api/bookstoreSession.js";
+import { useAuth } from "../components/AuthProvider.jsx";
 import { useCart } from "../components/CartProvider.jsx";
+import { RequireAuth } from "../components/RequireAuth.jsx";
 import { AdminCatalogPage } from "../pages/AdminCatalogPage.jsx";
 import { AdminModerationPage } from "../pages/AdminModerationPage.jsx";
 import { BookPage } from "../pages/BookPage.jsx";
@@ -15,12 +16,15 @@ import { CartPage } from "../pages/CartPage.jsx";
 import { CatalogPage } from "../pages/CatalogPage.jsx";
 import { DashboardPage } from "../pages/DashboardPage.jsx";
 import { HomePage } from "../pages/HomePage.jsx";
+import { LoginPage } from "../pages/LoginPage.jsx";
 import { OrderDetailPage, OrderHistoryPage } from "../pages/OrderPages.jsx";
+import { ProfilePage } from "../pages/ProfilePage.jsx";
+import { RegisterPage } from "../pages/RegisterPage.jsx";
 
 function StorefrontLayout() {
   const { count } = useCart();
-  const session = useBookstoreSession();
-  const role = session?.user.role;
+  const { user, isAuthenticated, loading } = useAuth();
+  const role = user?.role;
   return (
     <>
       <a className="skip" href="#main-content">Skip to content</a>
@@ -35,6 +39,8 @@ function StorefrontLayout() {
             {role !== "ADMIN" && <NavLink to="/cart">Cart ({count})</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/catalog">Manage catalog</NavLink>}
             {role === "ADMIN" && <NavLink to="/admin/reviews">Moderate reviews</NavLink>}
+            {isAuthenticated ? <NavLink to="/profile">Profile</NavLink>
+              : !loading && <NavLink to="/login">Sign in</NavLink>}
           </nav>
         </div>
       </header>
@@ -44,19 +50,23 @@ function StorefrontLayout() {
 }
 
 export function AppRoutes() {
-  // The outer layout stays mounted while visitors move between pages.
+  // Guest cart access remains available in the explicit offline demo.
   return (
     <Routes>
       <Route element={<StorefrontLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+        <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route path="books" element={<CatalogPage />} />
         <Route path="books/:bookId" element={<BookPage />} />
-        <Route path="cart" element={<CartPage />} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="orders" element={<OrderHistoryPage />} />
-        <Route path="orders/:orderId" element={<OrderDetailPage />} />
-        <Route path="admin/catalog" element={<AdminCatalogPage />} />
-        <Route path="admin/reviews" element={<AdminModerationPage />} />
+        <Route path="cart" element={demoMode ? <CartPage /> : <RequireAuth><CartPage /></RequireAuth>} />
+        <Route path="dashboard" element={demoMode ? <DashboardPage /> : <RequireAuth><DashboardPage /></RequireAuth>} />
+        <Route path="orders" element={<RequireAuth><OrderHistoryPage /></RequireAuth>} />
+        <Route path="orders/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+        <Route path="admin/catalog" element={<RequireAuth><AdminCatalogPage /></RequireAuth>} />
+        <Route path="admin/reviews" element={<RequireAuth><AdminModerationPage /></RequireAuth>} />
         <Route path="*" element={<section className="status"><h1>Page not found</h1><Link to="/books">Browse books</Link></section>} />
       </Route>
     </Routes>

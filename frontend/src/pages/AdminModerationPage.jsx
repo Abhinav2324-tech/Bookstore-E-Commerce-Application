@@ -7,17 +7,17 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { moderation } from "../api/bookstoreApi.js";
-import { useBookstoreSession } from "../api/bookstoreSession.js";
+import { useAuth } from "../components/AuthProvider.jsx";
 import { useCatalog } from "../api/useCatalog.js";
 import { PageControls } from "../components/PageControls.jsx";
 
 export function AdminModerationPage() {
-  const session = useBookstoreSession();
+  const { token, user } = useAuth();
   return (
     <section className="catalog">
       <h1>Review moderation</h1>
-      {session?.user.role === "ADMIN"
-        ? <ReviewList key={session.user.id} token={session.accessToken} />
+      {user?.role === "ADMIN"
+        ? <ReviewList key={user.id} token={token} />
         : <p>Sign in with an administrator account to moderate reviews.</p>}
     </section>
   );

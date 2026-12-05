@@ -1,25 +1,17 @@
 # Bookstore storefront
 
-Use Node.js 22.12 or newer. From this directory, run `npm ci` and `npm run dev`. Run `npm test` for request and fixture tests and `npm run build` for the production bundle.
+Use Node.js 22.12 or newer. From this directory, run `npm ci` and `npm run dev`. Use `npm test` for request and fixture tests and `npm run build` for the production bundle.
 
-The storefront uses the Spring API at `http://localhost:8080`. Set `VITE_BOOKSTORE_API_URL` if your backend runs at another URL. Keep Vite and the backend CORS origin aligned. The live catalog needs data in the backend books and categories tables. Set `VITE_BOOKSTORE_DEMO=true` before starting Vite for the earlier storefront and browser-cart demo. The live customer cart is separate from the demo cart.
+The frontend calls the Spring Boot server at `http://localhost:8080`. Set `VITE_API_BASE_URL` to use another address. Set `BOOKSTORE_FRONTEND_ORIGIN` on the backend when Vite uses an origin other than `http://localhost:5173`.
 
-## Account integration
+## Storefront and customer account
 
-The sign-in client owns the login flow. After calling `POST /api/users/login`, store its `{accessToken, user}` payload in `sessionStorage` under `bookstore.session` and dispatch `new Event("bookstore:session-change")` on `window`. On logout, remove the key and dispatch the same event. These pages use the bearer token for requests. Spring Security applies the current permissions.
+Browse book pages backed by the current catalog. The live catalog needs data in the backend books and categories tables. Registration, login, profile editing, password changes, and sign-out use the shared authentication provider. The React cart sends the logged-in customer's bearer token to update saved SQL cart lines. Customers can open their order history from the navbar, view order details, and cancel a pending order.
 
-To verify a protected page before the login UI is available, obtain the login response from your local Postman session, then set the session only in the browser tab where you run the local Vite app:
+Set `VITE_BOOKSTORE_DEMO=true` before starting Vite to keep using the original sample catalog and browser cart offline. That demo cart is separate from the SQL-backed cart.
 
-```js
-sessionStorage.setItem("bookstore.session", JSON.stringify({
-  accessToken: "<local accessToken>",
-  user: { id: 1, role: "USER" }
-}));
-window.dispatchEvent(new Event("bookstore:session-change"));
-```
+## Admin catalog and moderation
 
-Use the actual ID and role from the response. Customers can visit `/cart`, `/dashboard`, and `/orders`. Administrators can visit `/admin/catalog` and `/admin/reviews`.
+Administrators can open `/admin/catalog` to browse the existing catalog and prepare book and category changes. Admin review moderation at `/admin/reviews` uses the available review APIs.
 
-## Admin catalog write contract
-
-The admin catalog screen reads the available books and categories from the live API. Its write actions expect `POST /api/products` and `POST /api/categories`, then `PUT` and `DELETE` on the corresponding `/{id}` paths. Book payloads contain `title`, `author`, `isbn`, `price`, `stockQuantity`, `categoryId`, and `imageUrl`. Category writes send `{name}`. Until those backend endpoints are available, the screen reports any rejected write and keeps the existing data. Review moderation uses the available backend endpoints.
+The catalog write actions expect `POST /api/products` and `POST /api/categories`, then `PUT` and `DELETE` on the corresponding `/{id}` paths. Book payloads contain `title`, `author`, `isbn`, `price`, `stockQuantity`, `categoryId`, and `imageUrl`. Category writes send `{name}`. Until those backend endpoints are available, the screen reports rejected writes and keeps the existing data.

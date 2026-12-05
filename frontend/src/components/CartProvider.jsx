@@ -7,7 +7,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cartSummary, changeLine } from "../api/cart.js";
 import { customerCart, demoMode } from "../api/bookstoreApi.js";
-import { useBookstoreSession } from "../api/bookstoreSession.js";
+import { useAuth } from "./AuthProvider.jsx";
 
 const CartContext = createContext(null);
 const storageKey = "bookstore.demo.cart";
@@ -107,10 +107,10 @@ function toCart(cart) {
 }
 
 export function CartProvider({ children }) {
-  const session = useBookstoreSession();
+  const { token, user } = useAuth();
   if (demoMode) return <DemoCartProvider>{children}</DemoCartProvider>;
-  if (session?.user.role === "USER") {
-    return <LiveCartProvider key={session.accessToken} token={session.accessToken}>{children}</LiveCartProvider>;
+  if (token && user?.role === "USER") {
+    return <LiveCartProvider key={token} token={token}>{children}</LiveCartProvider>;
   }
   return <CartContext.Provider value={{ ...emptyCart, ready: false }}>{children}</CartContext.Provider>;
 }

@@ -7,7 +7,7 @@
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { customerOrders } from "../api/bookstoreApi.js";
-import { useBookstoreSession } from "../api/bookstoreSession.js";
+import { useAuth } from "../components/AuthProvider.jsx";
 import { useCatalog } from "../api/useCatalog.js";
 import { formatPrice } from "../components/BookCard.jsx";
 import { PageControls } from "../components/PageControls.jsx";
@@ -15,11 +15,11 @@ import { PageControls } from "../components/PageControls.jsx";
 const formatDate = (value) => new Date(value).toLocaleString();
 
 export function OrderHistoryPage() {
-  const session = useBookstoreSession();
+  const { token, user } = useAuth();
   return (
     <section className="catalog">
       <h1>Order history</h1>
-      {session?.user.role === "USER" ? <OrderList key={session.user.id} token={session.accessToken} />
+      {user?.role === "USER" ? <OrderList key={user.id} token={token} />
         : <p>Sign in with a customer account to see your orders.</p>}
     </section>
   );
@@ -56,13 +56,13 @@ function OrderList({ token }) {
 
 export function OrderDetailPage() {
   const { orderId } = useParams();
-  const session = useBookstoreSession();
+  const { token, user } = useAuth();
   return (
     <section className="catalog">
       <Link className="back-link" to="/orders">Back to order history</Link>
       <h1>Order #{orderId}</h1>
-      {session?.user.role === "USER"
-        ? <OrderDetail key={`${session.user.id}:${orderId}`} orderId={orderId} token={session.accessToken} />
+      {user?.role === "USER"
+        ? <OrderDetail key={`${user.id}:${orderId}`} orderId={orderId} token={token} />
         : <p>Sign in with a customer account to see this order.</p>}
     </section>
   );

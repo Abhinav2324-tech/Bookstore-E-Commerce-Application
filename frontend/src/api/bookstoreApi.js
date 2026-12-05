@@ -7,7 +7,7 @@
 import * as sample from "./catalog.js";
 
 export const demoMode = import.meta.env?.VITE_BOOKSTORE_DEMO === "true";
-const baseUrl = (import.meta.env?.VITE_BOOKSTORE_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const baseUrl = (import.meta.env?.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(status, message) {
