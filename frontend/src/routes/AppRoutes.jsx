@@ -20,6 +20,8 @@ import { LoginPage } from "../pages/LoginPage.jsx";
 import { OrderDetailPage, OrderHistoryPage } from "../pages/OrderPages.jsx";
 import { ProfilePage } from "../pages/ProfilePage.jsx";
 import { RegisterPage } from "../pages/RegisterPage.jsx";
+import { CheckoutPage } from "../pages/CheckoutPage.jsx";
+import { OrderConfirmationPage } from "../pages/OrderConfirmationPage.jsx";
 
 function StorefrontLayout() {
   const { count } = useCart();
@@ -49,6 +51,12 @@ function StorefrontLayout() {
   );
 }
 
+function RequireCustomer({ children }) {
+  const { user } = useAuth();
+  // Checkout is for customer accounts; administrators use the catalog tools.
+  return user?.role === "USER" ? children : <Navigate to="/profile" replace />;
+}
+
 export function AppRoutes() {
   // Guest cart access remains available in the explicit offline demo.
   return (
@@ -58,6 +66,9 @@ export function AppRoutes() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+        <Route path="checkout" element={demoMode ? <Navigate to="/cart" replace /> :
+          <RequireAuth><RequireCustomer><CheckoutPage /></RequireCustomer></RequireAuth>} />
+        <Route path="order-confirmation" element={<RequireAuth><RequireCustomer><OrderConfirmationPage /></RequireCustomer></RequireAuth>} />
         <Route path="account" element={<Navigate to="/profile" replace />} />
         <Route path="books" element={<CatalogPage />} />
         <Route path="books/:bookId" element={<BookPage />} />

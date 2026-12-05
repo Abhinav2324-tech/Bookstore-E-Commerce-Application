@@ -54,8 +54,11 @@ export function CartPage() {
           </ul>
           <div className="cart-subtotal">
             <strong>Subtotal {formatPrice(cart.total)}</strong>
-            <button className="button secondary" type="button" disabled={cart.busy}
-              onClick={() => act(cart.clear)}>Clear cart</button>
+            <div className="cart-controls">
+              <button className="button secondary" type="button" disabled={cart.busy}
+                onClick={() => act(cart.clear)}>Clear cart</button>
+              {!cart.demo && <Link className="button" to="/checkout">Checkout</Link>}
+            </div>
           </div>
         </>
       ))}
