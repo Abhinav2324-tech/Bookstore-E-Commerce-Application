@@ -1,12 +1,9 @@
-# Local database files and generated build output belong on each workstation.
-# These paths are recreated by Maven, npm, or the local application.
-# Environment files hold developer credentials and stay outside source control.
-# IDE metadata can be generated after cloning the shared repository.
+# Local database, dependency and build files are generated on each workstation.
+# Environment files containing credentials and IDE metadata stay out of Git.
 backend/target/
 backend/data/
-frontend/node_modules/
-frontend/dist/
+node_modules/
+dist/
 .idea/
 *.iml
-.env
-.env.*
+.env*
