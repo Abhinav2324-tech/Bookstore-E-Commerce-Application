@@ -129,6 +129,8 @@ function CatalogForm({ item, book, categories, busy, onSubmit, onDismiss }) {
       title: fields.title.trim(), author: fields.author.trim(), isbn: fields.isbn.trim(),
       price: Number(fields.price), stockQuantity: Number(fields.stockQuantity),
       categoryId: Number(fields.categoryId), imageUrl: fields.imageUrl.trim() || null,
+      description: fields.description.trim(), backImageUrl: fields.backImageUrl.trim(),
+      previewImageUrl: fields.previewImageUrl.trim(),
     } : { name: fields.name.trim() });
   }
 
@@ -146,7 +148,11 @@ function CatalogForm({ item, book, categories, busy, onSubmit, onDismiss }) {
             <option value="">Select a category</option>
             {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select></label>
-          <label>Image URL<input name="imageUrl" type="url" maxLength={2048} defaultValue={item.imageUrl} /></label>
+          <label>Front cover URL<input name="imageUrl" maxLength={2048} defaultValue={item.imageUrl} /></label>
+          <label>Back cover URL<input name="backImageUrl" maxLength={2048} defaultValue={item.backImageUrl} /></label>
+          <label>Preview page URL<input name="previewImageUrl" maxLength={2048} defaultValue={item.previewImageUrl} /></label>
+          <label className="catalog-description">Description<textarea name="description" rows={8}
+            maxLength={6000} defaultValue={item.description} /></label>
         </div>
       ) : <label>Name<input name="name" defaultValue={item.name} required maxLength={120} /></label>}
       {book && categories.length === 0 && <p>At least one category is needed to save a book.</p>}

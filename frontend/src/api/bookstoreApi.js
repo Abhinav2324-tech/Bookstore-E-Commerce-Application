@@ -75,11 +75,14 @@ export function bookView(book) {
     id: String(book.id), title: book.title, author: book.author, isbn: book.isbn, price: book.price,
     availableStock: book.stockQuantity, category: book.category?.name, categoryId: book.category?.id,
     imageUrl: safeImage(book.imageUrl), description: book.description,
+    backImageUrl: safeImage(book.backImageUrl), previewImageUrl: safeImage(book.previewImageUrl),
   };
 }
 
 function safeImage(path) {
   if (!path) return null;
+  // Published collection artwork is bundled with the frontend for both database engines.
+  if (/^\/book-art\/[a-z0-9-]+\/(front|back|preview)\.webp$/.test(path)) return path;
   try {
     const url = new URL(path, baseUrl);
     return ["http:", "https:"].includes(url.protocol) ? url.href : null;
@@ -112,6 +115,17 @@ export const customerFeedback = {
   list: (productId, page = 0, size = 20) => bookstoreRequest(
     `/api/feedback/product/${segment(productId)}?page=${page}&size=${size}`),
   rating: (productId) => bookstoreRequest(`/api/feedback/product/${segment(productId)}/rating`),
+  own: async (token, productId) => {
+    try {
+      return await bookstoreRequest(`/api/feedback/product/${segment(productId)}/my-rating`, { token });
+    } catch (error) {
+      if (error.status === 404) return null;
+      throw error;
+    }
+  },
+  rate: (token, productId, rating) => bookstoreRequest(`/api/feedback/product/${segment(productId)}/my-rating`, {
+    token, method: "PUT", body: { rating },
+  }),
   create: (token, { productId, rating, comment }) => bookstoreRequest("/api/feedback", {
     token, method: "POST", body: { productId: String(productId), rating, comment },
   }),

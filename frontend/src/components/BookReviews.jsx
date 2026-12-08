@@ -1,96 +1,110 @@
 /*
- * Shows a book's public review list and computed rating summary.
- * Signed-in customers can add one review or edit and remove their own.
- * The backend controls ownership, duplicate prevention, and rating totals.
- * Review mutations reload the public list so displayed values stay current.
+ * Publishes a customer's selected star as soon as the customer activates it.
+ * An optional written review shares the same account and book rating.
+ * Public ratings and comments refresh after writes without losing a draft.
+ * Native buttons provide keyboard access and announce the selected value.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { customerFeedback } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
 import { useAuth } from "./AuthProvider.jsx";
 
-const initialReview = { rating: "5", comment: "" };
-
 export function BookReviews({ productId }) {
   const { token, user } = useAuth();
   const location = useLocation();
   const [revision, setRevision] = useState(0);
-  const [draft, setDraft] = useState(initialReview);
+  const [commentDraft, setCommentDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const customerToken = user?.role === "USER" ? token : null;
+
   const load = useCallback(async () => {
-    const [reviews, rating] = await Promise.all([
+    // Fetch ownership separately so an older review still appears in the form.
+    const [reviews, rating, own] = await Promise.all([
       customerFeedback.list(productId), customerFeedback.rating(productId),
+      customerToken ? customerFeedback.own(customerToken, productId) : null,
     ]);
-    return { reviews, rating };
-  }, [productId, revision]);
+    return { reviews, rating, own };
+  }, [productId, revision, customerToken]);
   const result = useCatalog(load);
-  const myReview = result.data?.reviews.find((review) => review.authorId === user?.id);
+  const myReview = result.data?.own;
+  const savedComment = myReview?.comment ?? "";
+  const rating = myReview?.rating ?? 0;
+  // A rating-only refresh keeps an unsaved comment intact.
+  const comment = commentDraft ?? savedComment;
 
-  useEffect(() => {
-    // Seed the form from the customer's existing review when it arrives.
-    setDraft(myReview ? { rating: String(myReview.rating), comment: myReview.comment } : initialReview);
-  }, [myReview?.id, myReview?.rating, myReview?.comment]);
-
-  async function submit(event) {
-    event.preventDefault(); setBusy(true); setError(""); setNotice("");
-    const payload = { rating: Number(draft.rating), comment: draft.comment.trim() };
+  async function save(action, message) {
+    setBusy(true);
+    setError("");
+    setNotice("");
     try {
-      if (myReview) await customerFeedback.update(token, myReview.id, payload);
-      else await customerFeedback.create(token, { ...payload, productId });
-      setNotice(myReview ? "Your review was updated." : "Your review was added.");
+      await action();
+      setNotice(message);
       setRevision((value) => value + 1);
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
-  }
-
-  async function remove() {
-    setBusy(true); setError(""); setNotice("");
-    try {
-      await customerFeedback.remove(token, myReview.id);
-      setNotice("Your review was removed.");
-      setRevision((value) => value + 1);
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <section className="book-reviews" aria-labelledby="reviews-title">
-      <h2 id="reviews-title">Reviews & ratings</h2>
+      <h2 id="reviews-title">Ratings and reviews</h2>
       {result.loading && <p role="status">Loading reviews…</p>}
-      {result.error && <p role="alert">Reviews are unavailable: {result.error.message}</p>}
+      {result.error && <p role="alert">Reviews are unavailable. {result.error.message}</p>}
       {result.data && <p className="rating-summary" aria-label="Book rating">
-        <strong>{result.data.rating.count ? `★ ${Number(result.data.rating.average).toFixed(1)}` : "No ratings yet"}</strong>
-        {result.data.rating.count > 0 && <span> from {result.data.rating.count} {result.data.rating.count === 1 ? "review" : "reviews"}</span>}
+        <strong>{result.data.rating.count ? "★ " + Number(result.data.rating.average).toFixed(1) : "No ratings yet"}</strong>
+        {result.data.rating.count > 0 && <span>from {result.data.rating.count} {result.data.rating.count === 1 ? "rating" : "ratings"}</span>}
       </p>}
-
-      {user?.role === "USER" ? (
-        <form className="review-form" onSubmit={submit}>
-          <h3>{myReview ? "Edit your review" : "Write a review"}</h3>
-          <label>Rating<select required value={draft.rating} onChange={(event) => setDraft({ ...draft, rating: event.target.value })}>
-            {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} {rating === 1 ? "star" : "stars"}</option>)}
-          </select></label>
-          <label>Review<textarea required minLength={1} maxLength={1000} value={draft.comment}
-            onChange={(event) => setDraft({ ...draft, comment: event.target.value })} /></label>
+      {customerToken ? (
+        <form className="review-form" onSubmit={(event) => {
+          event.preventDefault();
+          if (!myReview || !comment.trim()) return;
+          save(async () => {
+            await customerFeedback.update(customerToken, myReview.id, { rating, comment: comment.trim() });
+            setCommentDraft(null);
+          }, "Your review was saved.");
+        }}>
+          <fieldset className="star-field">
+            <legend>Rate this book</legend>
+            <div className="star-picker">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button key={value} type="button" className={value <= rating ? "star filled" : "star"}
+                  aria-label={"Rate " + value + " out of 5 stars"} aria-pressed={value === rating}
+                  disabled={busy || result.loading || Boolean(result.error)}
+                  onClick={() => save(() => customerFeedback.rate(customerToken, productId, value),
+                    "Your " + value + "-star rating was saved.")}>★</button>
+              ))}
+            </div>
+          </fieldset>
+          <label>Write a review
+            <textarea maxLength={1000} value={comment} placeholder="What did you think of this book?"
+              onChange={(event) => setCommentDraft(event.target.value)} />
+          </label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {notice && <p role="status">{notice}</p>}
           <div className="page-actions">
-            <button className="button" disabled={busy || result.loading}>{busy ? "Saving…" : myReview ? "Save changes" : "Submit review"}</button>
-            {myReview && <button className="button secondary" type="button" disabled={busy} onClick={remove}>Remove my review</button>}
+            <button className="button" disabled={busy || result.loading || !rating || !comment.trim()}>Save review</button>
+            {myReview && <button className="button secondary" type="button" disabled={busy || result.loading}
+              onClick={() => save(async () => {
+                await customerFeedback.remove(customerToken, myReview.id);
+                setCommentDraft(null);
+              }, "Your rating and review were removed.")}>
+              {savedComment ? "Remove rating and review" : "Remove rating"}
+            </button>}
           </div>
         </form>
-      ) : user?.role !== "ADMIN" && (
-        <p><Link to="/login" state={{ from: location }}>Sign in as a customer</Link> to write a review.</p>
-      )}
-
+      ) : user?.role !== "ADMIN" && <p><Link to="/login" state={{ from: location }}>Sign in</Link> to rate or review this book.</p>}
       {result.data && (result.data.reviews.length === 0 ? <p>No written reviews yet.</p> : (
         <ul className="review-list">
           {result.data.reviews.map((review) => (
             <li className="review-card" key={review.id}>
               <div className="review-heading"><strong>{review.authorName}</strong>
-                <span aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span></div>
+                <span aria-label={review.rating + " out of 5 stars"}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
+              </div>
               <p>{review.comment}</p>
               <time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString()}</time>
             </li>

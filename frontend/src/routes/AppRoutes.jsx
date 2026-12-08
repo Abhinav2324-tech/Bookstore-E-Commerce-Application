@@ -4,7 +4,7 @@
  * Guest visitors can reach the catalog and see where to sign in.
  * Protected views use the existing account guard and server role checks.
  */
-import { Link, Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { demoMode } from "../api/bookstoreApi.js";
 import { useAuth } from "../components/AuthProvider.jsx";
 import { useCart } from "../components/CartProvider.jsx";
@@ -31,30 +31,63 @@ function StorefrontLayout() {
   const { count } = useCart();
   const { user, isAuthenticated, loading } = useAuth();
   const role = user?.role;
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  function search(event) {
+    event.preventDefault();
+    // Begin each new search on the first page and preserve it in the URL.
+    const query = new FormData(event.currentTarget).get("q").trim();
+    navigate(query ? "/books?" + new URLSearchParams({ q: query }) : "/books");
+  }
+
   return (
     <>
       <a className="skip" href="#main-content">Skip to content</a>
       <header className="site-header">
         <div className="container header-inner">
-          <Link className="wordmark" to="/" aria-label="Bookstore home">Bookstore</Link>
-          <nav aria-label="Storefront">
+          <Link className="wordmark" to="/" aria-label="Bookstore home">
+            <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Bookstore
+          </Link>
+          <nav className="primary-nav" aria-label="Storefront">
             <NavLink end to="/">Home</NavLink>
             <NavLink to="/books">Browse books</NavLink>
-            {(demoMode || role === "USER") && <NavLink to="/dashboard">Dashboard</NavLink>}
-            {role === "USER" && !demoMode && <NavLink to="/orders">Orders</NavLink>}
-            {role === "USER" && <NavLink to="/wishlist">Wishlist</NavLink>}
-            {role !== "ADMIN" && <NavLink to="/cart">Cart ({count})</NavLink>}
-            {role === "ADMIN" && <NavLink to="/admin/catalog">Manage catalog</NavLink>}
-            {role === "ADMIN" && <NavLink to="/admin/users">Manage users</NavLink>}
-            {role === "ADMIN" && <NavLink to="/admin/orders">Manage orders</NavLink>}
-            {role === "ADMIN" && <NavLink to="/admin/reviews">Moderate reviews</NavLink>}
-            {role === "ADMIN" && <NavLink to="/admin/dashboard">Admin dashboard</NavLink>}
-            {isAuthenticated ? <NavLink to="/profile">Profile</NavLink>
-              : !loading && <NavLink to="/login">Sign in</NavLink>}
+          </nav>
+          <form className="header-search" role="search" aria-label="Search books" onSubmit={search}>
+            <input name="q" type="search" aria-label="Search by title or author" placeholder="Search title or author"
+              key={location.search} defaultValue={new URLSearchParams(location.search).get("q") ?? ""} />
+            <button type="submit" aria-label="Search"><span className="search-icon" aria-hidden="true" /></button>
+          </form>
+          <nav className="account-nav" aria-label="Account and cart">
+            {role !== "ADMIN" && <NavLink className="header-cart" to="/cart">Cart <span>{count}</span></NavLink>}
+            {isAuthenticated ? (
+              <details className="account-menu" key={location.key}>
+                <summary>{role === "ADMIN" ? "Admin" : "Account"}</summary>
+                <div className="account-links">
+                  <NavLink to="/profile">Profile</NavLink>
+                  {(demoMode || role === "USER") && <NavLink to="/dashboard">Dashboard</NavLink>}
+                  {role === "USER" && !demoMode && <NavLink to="/orders">Orders</NavLink>}
+                  {role === "USER" && <NavLink to="/wishlist">Wishlist</NavLink>}
+                  {role === "ADMIN" && <>
+                    <NavLink to="/admin/dashboard">Admin dashboard</NavLink>
+                    <NavLink to="/admin/catalog">Manage catalog</NavLink>
+                    <NavLink to="/admin/users">Manage users</NavLink>
+                    <NavLink to="/admin/orders">Manage orders</NavLink>
+                    <NavLink to="/admin/reviews">Moderate reviews</NavLink>
+                  </>}
+                </div>
+              </details>
+            ) : !loading && <NavLink className="header-sign-in" to="/login">Sign in</NavLink>}
           </nav>
         </div>
       </header>
       <main id="main-content" className="container" tabIndex={-1}><Outlet /></main>
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <Link className="wordmark" to="/">Bookstore</Link>
+          <Link to="/books">Browse the catalog</Link>
+        </div>
+      </footer>
     </>
   );
 }
