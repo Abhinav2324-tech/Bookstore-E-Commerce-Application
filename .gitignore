@@ -1,0 +1,9 @@
+# Local database, dependency and build files are generated on each workstation.
+# Environment files containing credentials and IDE metadata stay out of Git.
+backend/target/
+backend/data/
+node_modules/
+dist/
+.idea/
+*.iml
+.env*
