@@ -123,6 +123,8 @@ public class CatalogService {
         String isbn = clean(request.isbn()).toUpperCase(Locale.ROOT);
         requireUniqueIsbn(isbn, null);
         Book book = bookFrom(request, isbn);
+        // Store editorial fields on the same record as the inventory.
+        book.updateEditorial(request.description(), request.backImageUrl(), request.previewImageUrl());
         try {
             return BookView.from(books.saveAndFlush(book));
         } catch (DataIntegrityViolationException conflict) {
@@ -144,6 +146,8 @@ public class CatalogService {
         requireUniqueIsbn(isbn, id);
         book.updateDetails(clean(request.title()), clean(request.author()), isbn, request.price(),
                 request.stockQuantity(), requireCategory(request.categoryId()), cleanOptional(request.imageUrl()));
+        // Preserve fields omitted by older admin clients.
+        book.updateEditorial(request.description(), request.backImageUrl(), request.previewImageUrl());
         try {
             return BookView.from(books.saveAndFlush(book));
         } catch (DataIntegrityViolationException conflict) {
@@ -216,10 +220,12 @@ public class CatalogService {
     }
 
     public record BookView(long id, String title, String author, String isbn, BigDecimal price,
-                           int stockQuantity, CategoryView category, String imageUrl) {
+                           int stockQuantity, CategoryView category, String imageUrl, String description,
+                           String backImageUrl, String previewImageUrl) {
         public static BookView from(Book book) {
             return new BookView(book.getId(), book.getTitle(), book.getAuthor(), book.getIsbn(), book.getPrice(),
-                    book.getStockQuantity(), CategoryView.from(book.getCategory()), book.getImageUrl());
+                    book.getStockQuantity(), CategoryView.from(book.getCategory()), book.getImageUrl(),
+                    book.getDescription(), book.getBackImageUrl(), book.getPreviewImageUrl());
         }
     }
 

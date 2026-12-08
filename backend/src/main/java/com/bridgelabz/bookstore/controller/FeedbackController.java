@@ -55,6 +55,25 @@ public class FeedbackController {
         return feedback.byProduct(id, page, size);
     }
 
+    /**
+     * Separates each customer's star selection from the optional written review.
+     * Customers can restore their own selection when the details page reloads.
+     * The JWT identifies the owner so users can only edit their own rating.
+     * The public average remains available through its existing endpoint.
+     */
+    @PutMapping("/api/feedback/product/{id}/my-rating")
+    public Review rate(@AuthenticationPrincipal Jwt jwt, @PathVariable String id,
+                       @Valid @RequestBody RateBook request) {
+        return feedback.rate(Long.parseLong(jwt.getSubject()), id, request.rating());
+    }
+
+    @GetMapping("/api/feedback/product/{id}/my-rating")
+    public Review myRating(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return feedback.ownReview(Long.parseLong(jwt.getSubject()), id);
+    }
+
+    public record RateBook(@Min(1) @Max(5) int rating) {}
+
     @GetMapping("/api/feedback/product/{id}/rating")
     public Rating rating(@PathVariable String id) {
         return feedback.rating(id);

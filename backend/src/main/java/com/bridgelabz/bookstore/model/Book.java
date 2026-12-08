@@ -46,6 +46,15 @@ public class Book {
     @Column(name = "image_url", length = 2048)
     private String imageUrl;
 
+    @Column(length = 6000)
+    private String description;
+
+    @Column(name = "back_image_url", length = 2048)
+    private String backImageUrl;
+
+    @Column(name = "preview_image_url", length = 2048)
+    private String previewImageUrl;
+
     protected Book() {}
 
     public Book(String title, String author, String isbn, BigDecimal price, int stockQuantity,
@@ -67,6 +76,26 @@ public class Book {
     public int getStockQuantity() { return stockQuantity; }
     public Category getCategory() { return category; }
     public String getImageUrl() { return imageUrl; }
+    public String getDescription() { return description; }
+    public String getBackImageUrl() { return backImageUrl; }
+    public String getPreviewImageUrl() { return previewImageUrl; }
+
+    /**
+     * Updates optional editorial fields for an existing or newly created book.
+     * Omitted values keep the current information when older clients send an update.
+     * Explicitly blank values let an editor clear fields individually.
+     * Catalog and inventory values are updated separately.
+     */
+    public void updateEditorial(String description, String backImageUrl, String previewImageUrl) {
+        if (description != null) this.description = cleanEditorial(description);
+        if (backImageUrl != null) this.backImageUrl = cleanEditorial(backImageUrl);
+        if (previewImageUrl != null) this.previewImageUrl = cleanEditorial(previewImageUrl);
+    }
+
+    private static String cleanEditorial(String value) {
+        // Store a cleared field as null so clients can omit empty sections.
+        return value.isBlank() ? null : value.strip();
+    }
 
     public void updateDetails(String title, String author, String isbn, BigDecimal price,
                               int stockQuantity, Category category, String imageUrl) {

@@ -73,6 +73,42 @@ class FeedbackControllerTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.count").value(0));
     }
 
+    /**
+     * Verifies an independent star rating from selection through public aggregation.
+     * A rating alone does not appear as a written comment.
+     * Saving a later comment uses the same underlying record as the rating.
+     * Clicking a different star preserves that comment without adding a duplicate.
+     */
+    @Test
+    void savesStarSelectionsAndPreservesWrittenReviews() throws Exception {
+        String token = DemoApiClient.customer(http, json, "rating-only");
+        String product = "/api/feedback/product/ink-and-tide";
+
+        // The protected endpoint rejects visitors who have not signed in.
+        http.perform(put(product + "/my-rating").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":3}")).andExpect(status().isUnauthorized());
+        String response = http.perform(put(product + "/my-rating").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":3}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rating").value(3))
+                .andReturn().getResponse().getContentAsString();
+        long id = json.readTree(response).get("id").asLong();
+        http.perform(get(product)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        http.perform(get(product + "/rating")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.average").value(3.0)).andExpect(jsonPath("$.count").value(1));
+
+        // A written review and a later star click share one identity and one rating.
+        http.perform(put("/api/feedback/" + id).header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":3,\"comment\":\"Worth reading\"}"))
+                .andExpect(status().isOk());
+        http.perform(put(product + "/my-rating").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":5}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.comment").value("Worth reading"));
+        http.perform(get(product + "/my-rating").header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rating").value(5));
+        http.perform(delete("/api/feedback/" + id).header("Authorization", token)).andExpect(status().isNoContent());
+    }
+
     private long review(String token, int rating) throws Exception {
         // Create a real review and return the generated identifier used by the protected routes.
         String response = http.perform(post("/api/feedback").header("Authorization", token)
