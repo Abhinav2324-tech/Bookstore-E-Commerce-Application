@@ -11,18 +11,20 @@ import { BookCard, BookCover } from "../components/BookCard.jsx";
 
 export function HomePage() {
   const books = useCatalog(catalogPage);
-  // Feature the first title and show up to three books below the hero.
-  const featured = books.data?.items.slice(0, 3) ?? [];
+  // Use actual catalog covers for both the feature area and the titles below.
+  const featured = books.data?.items.slice(0, 4) ?? [];
   return (
     <>
       <section className="hero">
         <div>
-          <h1>Find your next great read.</h1>
-          <p>Explore the collection by title, author, or category.</p>
+          <h1>Find a book<br />worth keeping.</h1>
+          <p>Browse fiction, mysteries, and books for curious readers.</p>
           <Link className="button" to="/books">Browse books</Link>
         </div>
         {featured[0] && (
-          <div className="hero-cover" aria-hidden="true"><BookCover book={featured[0]} /></div>
+          <div className="hero-cover" aria-hidden="true">
+            {featured.slice(0, 3).map((book) => <div className="hero-jacket" key={book.id}><BookCover book={book} /></div>)}
+          </div>
         )}
       </section>
       <section aria-labelledby="featured">

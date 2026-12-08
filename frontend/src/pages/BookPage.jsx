@@ -9,7 +9,8 @@ import { useCart } from "../components/CartProvider.jsx";
 import { Link, useParams } from "react-router-dom";
 import { catalogBook } from "../api/bookstoreApi.js";
 import { useCatalog } from "../api/useCatalog.js";
-import { BookCover, formatPrice } from "../components/BookCard.jsx";
+import { formatPrice } from "../components/BookCard.jsx";
+import { BookGallery } from "../components/BookGallery.jsx";
 import { WishlistButton } from "../components/WishlistButton.jsx";
 import { BookReviews } from "../components/BookReviews.jsx";
 
@@ -28,12 +29,12 @@ export function BookPage() {
       {book === null && <h1>Book not found</h1>}
       {book && <>
         <div className="detail-grid">
-          <div className="cover-stage detail-cover"><BookCover book={book} /></div>
+          <BookGallery key={book.id} book={book} />
           <div className="detail-copy">
             <span className="category">{book.category}</span>
             <h1>{book.title}</h1>
             <p className="author">By {book.author}</p>
-            {book.description && <p>{book.description}</p>}
+            <p className="stock-label">{book.availableStock === 0 ? "Out of stock" : "In stock"}</p>
             <strong>{formatPrice(book.price)}</strong>
             <div className="book-action">
               <button className="button" type="button" disabled={cart.loading || cart.busy || book.availableStock === 0} onClick={async () => {
@@ -51,6 +52,14 @@ export function BookPage() {
             <WishlistButton bookId={book.id} />
           </div>
         </div>
+        {book.description && (
+          <section className="book-description" aria-labelledby="description-title">
+            <h2 id="description-title">About this book</h2>
+            <div className="synopsis">
+              {book.description.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+          </section>
+        )}
         <BookReviews key={book.id} productId={book.id} />
       </>}
     </section>

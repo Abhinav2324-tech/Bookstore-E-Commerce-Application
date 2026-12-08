@@ -35,6 +35,17 @@ public class FeedbackRepository {
                 .params(user, product, rating, comment).update();
     }
 
+    /**
+     * Changes only the owner's selected star count.
+     * A comment written before this rating remains intact.
+     * The same user and product pair identifies new and existing ratings.
+     * The service handles cases where the pair is inserted concurrently.
+     */
+    public void updateRating(long user, String product, int rating) {
+        sql.sql("UPDATE feedback SET rating = ? WHERE user_id = ? AND product_id = ?")
+                .params(rating, user, product).update();
+    }
+
     public Optional<Review> find(long user, String product) {
         return sql.sql(SELECT + " WHERE f.user_id = ? AND f.product_id = ?")
                 .params(user, product).query(REVIEW).optional();
@@ -46,7 +57,7 @@ public class FeedbackRepository {
 
     public List<Review> byProduct(String product, int size, long offset) {
         // Paginate with a stable order so equally recent reviews stay predictable.
-        return sql.sql(SELECT + " WHERE f.product_id = ? ORDER BY f.created_at DESC, f.id DESC LIMIT ? OFFSET ?")
+        return sql.sql(SELECT + " WHERE f.product_id = ? AND f.review_text <> '' ORDER BY f.created_at DESC, f.id DESC LIMIT ? OFFSET ?")
                 .params(product, size, offset).query(REVIEW).list();
     }
 

@@ -47,6 +47,30 @@ public class FeedbackService {
         return feedback.find(id).orElseThrow(FeedbackService::missingReview);
     }
 
+    /**
+     * Records the star selected by the current customer.
+     * The first selection creates a rating without a written comment.
+     * A later selection updates the existing row, preserving any review.
+     * The database uniqueness rule also handles concurrent first selections.
+     */
+    @Transactional
+    public Review rate(long owner, String product, int rating) {
+        products.require(product);
+        try {
+            feedback.insert(owner, product, rating, "");
+        } catch (DuplicateKeyException duplicate) {
+            // Update the row already recorded for this customer, including under retries.
+            feedback.updateRating(owner, product, rating);
+        }
+        return feedback.find(owner, product).orElseThrow(FeedbackService::missingReview);
+    }
+
+    public Review ownReview(long owner, String product) {
+        // Find the customer's rating independently of the public review page.
+        products.require(product);
+        return feedback.find(owner, product).orElseThrow(FeedbackService::missingReview);
+    }
+
     public void remove(long id, long owner, boolean admin) {
         // The controller derives admin status from the verified token role.
         boolean removed = admin ? feedback.removeAsAdmin(id) : feedback.remove(id, owner);

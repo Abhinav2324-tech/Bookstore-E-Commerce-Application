@@ -29,9 +29,18 @@ The health endpoint is `GET /actuator/health`. The default frontend origin is `h
 
 All profiles expose `id`, `name`, `email`, and `role`. Send `Authorization: Bearer <accessToken>` for protected requests. Registration always creates a `USER`. Admin provisioning is handled separately from customer registration. A password change affects subsequent logins. Existing tokens expire at the end of their 30-minute lifetime.
 
-## Demo catalog and cart API
+## Run the storefront
 
-Set `SPRING_PROFILES_ACTIVE=demo` before starting the backend to enable sample books. This is only for local development. Live data will come from a `CatalogLookup` adapter.
+With the backend running, open a second terminal and run the following commands from the frontend folder.
+
+```powershell
+npm ci
+npm run dev -- --host localhost --port 5173 --strictPort
+```
+
+Use Node.js 22.12 or later and open [Bookstore](http://localhost:5173). Flyway loads 51 original sample books in either the configured MySQL database or the default local H2 database. The live store uses these records for catalog searches, cart inventory, and checkout. Each seed title includes original artwork and an individual description. Existing catalog and customer data keep their record IDs.
+
+## Catalog and cart API
 
 Use a customer bearer token for `GET /api/cart`, `POST /api/cart/add`, `PUT /api/cart/update`, `DELETE /api/cart/remove/{productId}`, and `DELETE /api/cart/clear`. Add and update accept `productId` and `quantity`. Each successful operation returns the current `items`, `itemCount`, and `total`. Stock is checked on add and update. The quoted subtotal uses the stored line price.
 
@@ -41,13 +50,11 @@ Wishlist routes use a customer token. Use `GET /api/wishlist`, `POST /api/wishli
 
 Customers create reviews with `POST /api/feedback` using `productId`, `rating` (1–5), and `comment`. Only the author can edit through `PUT /api/feedback/{id}`. The author or an administrator can delete through `DELETE /api/feedback/{id}`. Administrators can list reviews through `GET /api/admin/feedback`.
 
-The public routes `GET /api/feedback/product/{id}` and `GET /api/feedback/product/{id}/rating` return the reviews and the rating summary. Lists accept zero-based `page` and `size` (1–100). A book with no reviews returns `count: 0` and `average: null`.
+The public routes `GET /api/feedback/product/{id}` and `GET /api/feedback/product/{id}/rating` return the reviews and the rating summary. Lists accept zero-based `page` and `size` (1–100). A book with no ratings returns `count: 0` and `average: null`. Customers can read and save their own star selection through GET and PUT `/api/feedback/product/{id}/my-rating`. The PUT body contains `rating` and preserves any existing written review.
 
-## Demonstrate the first four steps
+## Demonstrate the live store
 
-1. Start this backend branch with the `demo` profile and a local JWT signing key. Register and log in with the account API, then call the protected profile endpoint using the returned token.
-2. On the frontend branch, browse the sample catalog, filter by category, and open **Ink and Tide**.
-3. Add the book to the React cart, change the quantity, and check the subtotal and navbar count. The React demo saves to browser storage. To show the backend's persisted cart, use the customer token to add `{"productId":"ink-and-tide","quantity":2}` through the cart API.
-4. Save `ink-and-tide` twice and show that the wishlist contains one entry. Submit a review and open the public rating endpoint. Try editing the review with a different customer's token to demonstrate owner checks.
-
-Bharat's catalog adapter will supply live titles, prices, and stock. His account UI will supply the bearer token to the React cart. His wishlist and review screens will call the APIs above.
+1. Start the backend and frontend. Open **Browse books** and search for **Ink and Tide**.
+2. Open the book and cycle through the front cover, back cover, and preview. Read its description below the gallery.
+3. Sign in with a customer account. Click a star to save the rating immediately. Add a written review if desired.
+4. Add the book to your cart, select or add a delivery address, and verify the new order in **Account → Orders**.

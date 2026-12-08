@@ -31,7 +31,10 @@ public final class CatalogPayloads {
             @NotNull @DecimalMin("0.00") @Digits(integer = 12, fraction = 2) BigDecimal price,
             @Min(0) int stockQuantity,
             @NotNull @Positive Long categoryId,
-            @Size(max = 2048) String imageUrl) {}
+            @Size(max = 2048) String imageUrl,
+            @Size(max = 6000) String description,
+            @Size(max = 2048) String backImageUrl,
+            @Size(max = 2048) String previewImageUrl) {}
 
     /**
      * Carries a category's display name for create and rename operations.
