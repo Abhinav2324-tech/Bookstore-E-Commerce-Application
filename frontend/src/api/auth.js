@@ -4,7 +4,7 @@
  * API errors preserve useful validation details for the forms.
  * The base URL can be changed per environment without editing this module.
  */
-const API_BASE = import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:8080";
+const API_BASE = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
 const tokenKey = "bookstore.auth.token";
 
 export class AuthApiError extends Error {
