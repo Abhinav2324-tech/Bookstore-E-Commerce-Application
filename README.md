@@ -8,6 +8,16 @@ Behind the scenes, the website asks the Java application to fetch books, verify 
 
 **The runnable project is on [`develop`](https://github.com/Abhinav2324-tech/Bookstore-E-Commerce-Application/tree/develop).** This README is the entry point on `main`. The team integrates backend work on `feature/backend` and frontend work on `feature/frontend`, then brings them together on `develop` for testing.
 
+## Live backend
+
+The Spring Boot backend is deployed on Render.
+
+- **API base URL** — [https://bookstore-backend-8su6.onrender.com](https://bookstore-backend-8su6.onrender.com)
+- **Health check** — [GET /actuator/health](https://bookstore-backend-8su6.onrender.com/actuator/health)
+- **Public catalog** — [GET /api/categories](https://bookstore-backend-8su6.onrender.com/api/categories)
+
+For Postman, set `baseUrl` to the hosted API base URL. The free Render instance can take time to wake after inactivity, and the hosted H2 demo database can reset when the instance restarts or redeploys.
+
 You need **Git**, **JDK 17 or newer**, and **Node.js 22.12 or newer** with npm. The following commands use **PowerShell 7 on Windows**. The backend includes a Maven wrapper, and the default H2 database runs inside the Java application.
 
 Start the backend from a fresh checkout.
