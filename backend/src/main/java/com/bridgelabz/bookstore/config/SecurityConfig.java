@@ -46,8 +46,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(access -> access
-                        // Allow health checks, registration, and login without a token.
-                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        // Allow the API entry point, health checks, registration, and login without a token.
+                        .requestMatchers(HttpMethod.GET, "/", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/register", "/api/users/login").permitAll()
                         // Expose public reads once the product and feedback modules are added.
                         .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/*",
